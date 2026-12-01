@@ -6,8 +6,9 @@
   <title>FlexCRM — Adaptable Multi-Industry CRM Demo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --background: #f8fafc;
+    * { box-sizing: border-box; }
+    html[data-theme="light"] {
+      --background: #f4f6f9;
       --sidebar: #ffffff;
       --card: #ffffff;
       --foreground: #0f172a;
@@ -15,33 +16,38 @@
       --placeholder: #94a3b8;
       --border: #e2e8f0;
       --card-border: #e2e8f0;
-      --primary: #2563eb;
       --primary-foreground: #ffffff;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --error: #ef4444;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02);
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --background: #0b1120;
-        --sidebar: #0f172a;
-        --card: #131c31;
-        --foreground: #f1f5f9;
-        --muted-foreground: #94a3b8;
-        --placeholder: #64748b;
-        --border: #1e293b;
-        --card-border: #1e293b;
-        --primary: #3b82f6;
-        --primary-foreground: #ffffff;
-        --success: #34d399;
-        --warning: #fbbf24;
-        --error: #f87171;
-      }
+    html[data-theme="dark"] {
+      --background: #0b1120;
+      --sidebar: #0f172a;
+      --card: #131c31;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --border: #1e293b;
+      --card-border: #1e293b;
+      --primary-foreground: #ffffff;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     }
-    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
-
-    * { box-sizing: border-box; }
-    .kanban-col { min-width: 280px; width: 280px; }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; transition: background-color 0.2s ease, color 0.2s ease; }
+    .crm-card {
+      border-radius: var(--card-radius, 12px);
+      box-shadow: var(--card-shadow, none);
+      transition: border-radius 0.2s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .industry-tint {
+      background-color: color-mix(in srgb, var(--primary) 8%, var(--card));
+      border-color: color-mix(in srgb, var(--primary) 24%, var(--border));
+    }
+    .kanban-col { min-width: 280px; width: 280px; border-radius: var(--card-radius, 12px); }
     @media (min-width: 1280px) { .kanban-col { min-width: 290px; width: 290px; } }
     .drag-over {
       outline: 2px dashed var(--primary);
@@ -68,10 +74,12 @@
 
     <!-- Sidebar -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <!-- Industry Accent Top Strip -->
+      <div class="h-1 w-full bg-[var(--primary)] shrink-0 transition-colors duration-200"></div>
       <!-- Brand Header -->
       <div class="h-14 px-4 flex items-center justify-between border-b border-[var(--border)]">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div id="brand-icon" class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+          <div id="brand-icon" class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0 transition-colors duration-200">
             F
           </div>
           <div class="min-w-0">
@@ -102,21 +110,21 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
             <span data-i18n="navPipeline">Pipeline</span>
           </span>
-          <span id="nav-deals-count" class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">0</span>
+          <span id="nav-deals-count" class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">0</span>
         </button>
         <button data-nav="contacts" onclick="setView('contacts')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors">
           <span class="flex items-center gap-2.5">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             <span data-i18n="navContacts">Contacts</span>
           </span>
-          <span id="nav-contacts-count" class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">0</span>
+          <span id="nav-contacts-count" class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">0</span>
         </button>
         <button data-nav="tasks" onclick="setView('tasks')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors">
           <span class="flex items-center gap-2.5">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <span data-i18n="navTasks">Tasks</span>
           </span>
-          <span id="nav-tasks-count" class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">0</span>
+          <span id="nav-tasks-count" class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">0</span>
         </button>
 
         <div class="pt-3 mt-3 border-t border-[var(--border)]">
@@ -134,13 +142,20 @@
       <!-- Sidebar Footer -->
       <div class="p-3 border-t border-[var(--border)] space-y-2">
         <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-[var(--muted-foreground)]" data-i18n="themeLabel">Theme</span>
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
+            <button id="theme-light" onclick="setTheme('light')" class="px-2 py-0.5 text-xs font-medium rounded-md transition-colors" data-i18n="themeLight">Light</button>
+            <button id="theme-dark" onclick="setTheme('dark')" class="px-2 py-0.5 text-xs font-medium rounded-md transition-colors" data-i18n="themeDark">Dark</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
           <span class="text-xs text-[var(--muted-foreground)]" data-i18n="language">Language</span>
-          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5">
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
             <button id="lang-en" onclick="setLang('en')" class="px-2 py-0.5 text-xs font-medium rounded-md transition-colors">EN</button>
             <button id="lang-ru" onclick="setLang('ru')" class="px-2 py-0.5 text-xs font-medium rounded-md transition-colors">RU</button>
           </div>
         </div>
-        <button onclick="resetDemo()" class="w-full flex items-center justify-center gap-1.5 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] py-1.5 px-2 rounded-lg border border-[var(--border)] hover:bg-[var(--card)] transition-colors">
+        <button onclick="resetDemo()" class="w-full flex items-center justify-center gap-1.5 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] py-1.5 px-2 rounded-lg border border-[var(--border)] hover:bg-[var(--background)] transition-colors">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           <span data-i18n="resetDemo">Reset Demo Data</span>
         </button>
@@ -150,14 +165,14 @@
     <!-- Main Area -->
     <div class="flex-1 flex flex-col min-w-0">
       <!-- Top Bar -->
-      <header class="sticky top-0 z-20 h-14 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] px-4 lg:px-6 flex items-center justify-between gap-3">
+      <header class="sticky top-0 z-20 h-14 bg-[var(--card)]/90 backdrop-blur border-b border-[var(--border)] px-4 lg:px-6 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <button class="lg:hidden p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" onclick="toggleMobileSidebar(true)" aria-label="Open menu">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
           <h1 id="page-title" class="text-base font-semibold truncate">Overview</h1>
-          <span id="header-preset-pill" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
-            <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>
+          <span id="header-preset-pill" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full industry-tint border text-[var(--foreground)] font-medium">
+            <span class="w-2 h-2 rounded-full bg-[var(--primary)]"></span>
             <span id="header-preset-name">Real Estate</span>
           </span>
         </div>
@@ -165,8 +180,10 @@
         <div class="flex items-center gap-2">
           <div class="relative hidden md:block">
             <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
-            <input id="global-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Search deals, contacts..." class="w-52 lg:w-64 pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            <input id="global-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Search deals, contacts..." class="w-48 lg:w-60 pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           </div>
+          <button id="header-theme-btn" onclick="setTheme(state.theme === 'light' ? 'dark' : 'light')" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors" title="Toggle theme" aria-label="Toggle theme">
+          </button>
           <button id="primary-cta" onclick="openNewDealModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition-opacity shrink-0">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span id="primary-cta-label" data-i18n="newDeal">New Deal</span>
@@ -208,6 +225,9 @@
         navAdaptSection: "Adaptability",
         navCustomize: "Customize CRM",
         liveBadge: "Live",
+        themeLabel: "Theme",
+        themeLight: "Light",
+        themeDark: "Dark",
         language: "Language",
         resetDemo: "Reset Demo Data",
         newDeal: "New Deal",
@@ -307,6 +327,9 @@
         navAdaptSection: "Адаптация",
         navCustomize: "Настроить CRM",
         liveBadge: "Live",
+        themeLabel: "Тема",
+        themeLight: "Светлая",
+        themeDark: "Тёмная",
         language: "Язык",
         resetDemo: "Сбросить демо",
         newDeal: "Новая сделка",
@@ -760,9 +783,71 @@
     };
 
     // =========================================================================
+    // INDUSTRY VISUAL IDENTITIES (UNIQUE DESIGN PER BUSINESS)
+    // =========================================================================
+    const INDUSTRY_THEMES = {
+      real_estate: {
+        accentLight: "#059669",
+        accentDark: "#10b981",
+        radius: "12px",
+        styleTag: { en: "Architectural · Emerald", ru: "Архитектурный · Изумруд" },
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>`
+      },
+      digital_agency: {
+        accentLight: "#4f46e5",
+        accentDark: "#38bdf8",
+        radius: "14px",
+        styleTag: { en: "Modern Studio · Indigo", ru: "Студийный · Индиго" },
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>`
+      },
+      medical_clinic: {
+        accentLight: "#0d9488",
+        accentDark: "#14b8a6",
+        radius: "16px",
+        styleTag: { en: "Soft Clinical · Teal", ru: "Мягкий клинический · Бирюза" },
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>`
+      },
+      auto_studio: {
+        accentLight: "#dc2626",
+        accentDark: "#ef4444",
+        radius: "6px",
+        styleTag: { en: "Sporty Sharp · Crimson", ru: "Спортивный чёткий · Кармин" },
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1.5-3h5L16 11M7 17v2m10-2v2"/></svg>`
+      },
+      ecommerce: {
+        accentLight: "#ea580c",
+        accentDark: "#f97316",
+        radius: "12px",
+        styleTag: { en: "Retail Energy · Tangerine", ru: "Ритейл · Оранжевый" },
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7zM9 7V5a3 3 0 016 0v2"/></svg>`
+      },
+      logistics: {
+        accentLight: "#0284c7",
+        accentDark: "#38bdf8",
+        radius: "6px",
+        styleTag: { en: "Industrial Grid · Cobalt", ru: "Индустриальный · Кобальт" },
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v9H3V7zm11 3h4l3 3v3h-7v-6zM7 19a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z"/></svg>`
+      },
+      online_school: {
+        accentLight: "#2563eb",
+        accentDark: "#60a5fa",
+        radius: "16px",
+        styleTag: { en: "EdTech Friendly · Royal Blue", ru: "Образовательный · Синий" },
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5zm0 10l-7-3.5V15c0 2 3.1 4 7 4s7-2 7-4V9.5L12 13z"/></svg>`
+      },
+      construction: {
+        accentLight: "#d97706",
+        accentDark: "#f59e0b",
+        radius: "4px",
+        styleTag: { en: "Blueprint Bold · Amber", ru: "Строительный · Янтарь" },
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 18h16M5 18v-2a7 7 0 0114 0v2M12 4v5"/></svg>`
+      }
+    };
+
+    // =========================================================================
     // APP STATE & PERSISTENCE
     // =========================================================================
-    const STORAGE_KEY = "flexcrm_portfolio_demo_v1";
+    const STORAGE_KEY = "flexcrm_portfolio_demo_v2";
 
     function clonePreset(presetId) {
       const p = JSON.parse(JSON.stringify(PRESETS[presetId] || PRESETS.real_estate));
@@ -781,6 +866,7 @@
 
     let state = {
       lang: "en",
+      theme: "light",
       view: "overview",
       search: "",
       pipelinePriorityFilter: "all",
@@ -806,10 +892,29 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           lang: state.lang,
+          theme: state.theme,
           view: state.view,
           data: state.data
         }));
       } catch (e) { /* ignore storage errors */ }
+    }
+
+    function getIndustryTheme(presetId) {
+      return INDUSTRY_THEMES[presetId] || INDUSTRY_THEMES.real_estate;
+    }
+
+    function applyTheme() {
+      const th = getIndustryTheme(state.data.presetId);
+      const root = document.documentElement;
+      root.setAttribute("data-theme", state.theme);
+      root.style.setProperty("--primary", state.theme === "dark" ? th.accentDark : th.accentLight);
+      root.style.setProperty("--card-radius", th.radius);
+    }
+
+    function setTheme(theme) {
+      state.theme = theme === "dark" ? "dark" : "light";
+      saveState();
+      render();
     }
 
     // =========================================================================
@@ -930,6 +1035,9 @@
     // RENDER CHROME (SIDEBAR + HEADER)
     // =========================================================================
     function renderChrome() {
+      applyTheme();
+      const th = getIndustryTheme(state.data.presetId);
+
       // i18n static nodes
       document.querySelectorAll("[data-i18n]").forEach(el => {
         el.textContent = t(el.dataset.i18n);
@@ -938,7 +1046,9 @@
 
       // Brand
       document.getElementById("brand-name").textContent = state.data.brandName;
-      document.getElementById("brand-icon").textContent = (state.data.brandName[0] || "F").toUpperCase();
+      const brandIconEl = document.getElementById("brand-icon");
+      brandIconEl.innerHTML = th.icon;
+      brandIconEl.style.borderRadius = th.radius;
       const presetObj = PRESETS[state.data.presetId] || PRESETS.real_estate;
       document.getElementById("brand-industry-label").textContent = loc(presetObj.name);
       document.getElementById("header-preset-name").textContent = loc(presetObj.name);
@@ -959,9 +1069,20 @@
         btn.className = `nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
           isActive
             ? "bg-[var(--primary)]/12 text-[var(--primary)]"
-            : "text-[var(--muted-foreground)] hover:bg-[var(--card)] hover:text-[var(--foreground)]"
+            : "text-[var(--muted-foreground)] hover:bg-[var(--background)] hover:text-[var(--foreground)]"
         }`;
       });
+
+      // Theme buttons
+      const lightBtn = document.getElementById("theme-light");
+      const darkBtn = document.getElementById("theme-dark");
+      lightBtn.className = `px-2 py-0.5 text-xs font-medium rounded-md transition-colors ${state.theme === "light" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}`;
+      darkBtn.className = `px-2 py-0.5 text-xs font-medium rounded-md transition-colors ${state.theme === "dark" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}`;
+
+      const headerThemeBtn = document.getElementById("header-theme-btn");
+      headerThemeBtn.innerHTML = state.theme === "light"
+        ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`
+        : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`;
 
       // Lang buttons
       const enBtn = document.getElementById("lang-en");
@@ -1005,9 +1126,309 @@
     }
 
     // =========================================================================
+    // INDUSTRY-SPECIFIC OVERVIEW WIDGETS (2 BESPOKE WIDGETS PER INDUSTRY)
+    // =========================================================================
+    function groupDealsByCustomField(cfId) {
+      const map = {};
+      state.data.deals.forEach(d => {
+        const key = (d.custom && d.custom[cfId]) || (state.lang === "ru" ? "Другое" : "Other");
+        if (!map[key]) map[key] = { label: key, count: 0, value: 0 };
+        map[key].count += 1;
+        map[key].value += Number(d.value) || 0;
+      });
+      return Object.values(map).sort((a, b) => b.value - a.value);
+    }
+
+    function renderMiniBarList(items, suffixLabel) {
+      const max = Math.max(1, ...items.map(i => i.value));
+      return items.map(it => {
+        const pct = Math.max(6, Math.round((it.value / max) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="font-medium truncate">${esc(it.label)} <span class="text-[var(--muted-foreground)] font-normal">(${it.count}${suffixLabel ? " " + suffixLabel : ""})</span></span>
+              <span class="font-semibold tabular-nums shrink-0">${formatMoney(it.value)}</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-[var(--background)] overflow-hidden">
+              <div class="h-full rounded-full bg-[var(--primary)]" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderIndustryWidgets() {
+      const id = state.data.presetId;
+      const ru = state.lang === "ru";
+      const deals = state.data.deals;
+
+      if (id === "real_estate") {
+        const byType = groupDealsByCustomField("cf1");
+        const totalVal = deals.reduce((s, d) => s + (Number(d.value) || 0), 0);
+        const estComm = Math.round(totalVal * 0.03);
+        const viewings = deals.filter(d => d.stageId === "s2" || d.stageId === "s3");
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Портфель по типам объектов" : "Property Portfolio Mix"}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${byType.length} ${ru ? "категорий" : "types"}</span>
+              </div>
+              <div class="space-y-3">${renderMiniBarList(byType, "")}</div>
+            </div>
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Прогноз комиссии (3%) и показы" : "Commission Forecast (3%) & Viewings"}</h3>
+                <span class="text-sm font-bold tabular-nums text-[var(--primary)]">${formatMoney(estComm)}</span>
+              </div>
+              <div class="space-y-2">
+                ${viewings.map(d => `
+                  <div onclick="openDealDrawer('${d.id}')" class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 cursor-pointer hover:border-[var(--primary)]/50 transition-colors">
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold truncate">${esc(d.title)}</div>
+                      <div class="text-xs text-[var(--muted-foreground)]">${esc(d.custom?.cf2 || "—")} · ${esc(d.custom?.cf1 || "—")}</div>
+                    </div>
+                    <span class="text-xs font-semibold tabular-nums shrink-0">${formatMoney(d.value)}</span>
+                  </div>
+                `).join("") || `<div class="text-xs text-[var(--muted-foreground)]">${ru ? "Нет активных показов" : "No active viewings"}</div>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === "digital_agency") {
+        const bySource = groupDealsByCustomField("cf2");
+        const totalWeeks = deals.reduce((s, d) => s + (Number(d.custom?.cf3) || 0), 0);
+        const capPct = Math.min(100, Math.round((totalWeeks / 24) * 100));
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Выручка по источникам лидов" : "Lead Source ROI"}</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">${ru ? "Каналы привлечения" : "Acquisition"}</span>
+              </div>
+              <div class="space-y-3">${renderMiniBarList(bySource, "")}</div>
+            </div>
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Загрузка команды (спринты)" : "Team Delivery Capacity"}</h3>
+                <span class="text-xs font-semibold tabular-nums text-[var(--primary)]">${totalWeeks} / 24 ${ru ? "нед." : "wks"} (${capPct}%)</span>
+              </div>
+              <div class="h-3 w-full rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+                <div class="h-full rounded-full bg-[var(--primary)] transition-all" style="width:${capPct}%"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                ${deals.slice(0, 4).map(d => `
+                  <div onclick="openDealDrawer('${d.id}')" class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 cursor-pointer hover:border-[var(--primary)]/50">
+                    <div class="text-xs font-medium truncate">${esc(d.title)}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(d.custom?.cf1 || "—")} · ${esc(d.custom?.cf3 || "0")} ${ru ? "нед." : "wks"}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === "medical_clinic") {
+        const byIns = groupDealsByCustomField("cf3");
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Расписание врачей на сегодня" : "Today's Chair Schedule"}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${deals.length} ${ru ? "визитов" : "visits"}</span>
+              </div>
+              <div class="space-y-2">
+                ${deals.map((d, idx) => {
+                  const slots = ["09:30", "11:15", "14:00", "16:30", "17:45"];
+                  const c = getContact(d.contactId);
+                  return `
+                    <div onclick="openDealDrawer('${d.id}')" class="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 cursor-pointer hover:border-[var(--primary)]/50">
+                      <span class="text-xs font-mono font-semibold text-[var(--primary)] w-12 shrink-0">${slots[idx % slots.length]}</span>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs font-semibold truncate">${esc(c?.name || d.title)} — ${esc(d.custom?.cf1 || d.title)}</div>
+                        <div class="text-xs text-[var(--muted-foreground)]">${esc(d.custom?.cf2 || "Doctor")}</div>
+                      </div>
+                      <span class="text-xs font-semibold tabular-nums">${formatMoney(d.value)}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Оплата: страховка vs самооплата" : "Insurance vs Self-Pay Split"}</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">${ru ? "Структура выручки" : "Billing Mix"}</span>
+              </div>
+              <div class="space-y-3">${renderMiniBarList(byIns, "")}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === "auto_studio") {
+        const totalHours = deals.reduce((s, d) => s + (Number(d.custom?.cf3) || 0), 0);
+        const avgTicket = deals.length ? Math.round(deals.reduce((s, d) => s + (Number(d.value) || 0), 0) / deals.length) : 0;
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Статус боксов автосервиса" : "Live Service Bay Occupancy"}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${deals.length}/4 ${ru ? "боксов" : "bays"}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                ${deals.slice(0, 3).map((d, i) => `
+                  <div onclick="openDealDrawer('${d.id}')" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] cursor-pointer hover:border-[var(--primary)] transition-colors space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-[var(--primary)]">${ru ? "Бокс" : "Bay"} #${i + 1}</span>
+                      <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${esc(d.custom?.cf3 || "0")}h</span>
+                    </div>
+                    <div class="text-xs font-semibold truncate">${esc(d.custom?.cf1 || d.title)}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(d.custom?.cf2 || "—")}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <h3 class="text-sm font-semibold">${ru ? "Загрузка по нормо-часам и средний чек" : "Workshop Hours & Avg Ticket"}</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                  <div class="text-xs text-[var(--muted-foreground)]">${ru ? "Всего нормо-часов" : "Booked Labor Hours"}</div>
+                  <div class="text-xl font-bold mt-1 tabular-nums text-[var(--primary)]">${totalHours} h</div>
+                </div>
+                <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                  <div class="text-xs text-[var(--muted-foreground)]">${ru ? "Средний чек" : "Avg. Job Ticket"}</div>
+                  <div class="text-xl font-bold mt-1 tabular-nums">${formatMoney(avgTicket)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === "ecommerce") {
+        const byChannel = groupDealsByCustomField("cf1");
+        const byShip = groupDealsByCustomField("cf2");
+        const totalUnits = deals.reduce((s, d) => s + (Number(d.custom?.cf3) || 0), 0);
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Продажи по каналам" : "Revenue by Sales Channel"}</h3>
+                <span class="text-xs font-semibold text-[var(--primary)] tabular-nums">${totalUnits.toLocaleString()} ${ru ? "ед." : "units"}</span>
+              </div>
+              <div class="space-y-3">${renderMiniBarList(byChannel, "")}</div>
+            </div>
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Очередь отгрузки и логистика" : "Fulfillment & Shipping Queue"}</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">${ru ? "По типу доставки" : "By Carrier"}</span>
+              </div>
+              <div class="space-y-3">${renderMiniBarList(byShip, "")}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === "logistics") {
+        const byMode = groupDealsByCustomField("cf1");
+        const totalKg = deals.reduce((s, d) => s + (Number(d.custom?.cf3) || 0), 0);
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Фрахт по видам транспорта" : "Freight Volume by Mode"}</h3>
+                <span class="text-xs font-semibold text-[var(--primary)] tabular-nums">${(totalKg / 1000).toFixed(1)} t</span>
+              </div>
+              <div class="space-y-3">${renderMiniBarList(byMode, "")}</div>
+            </div>
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+              <h3 class="text-sm font-semibold">${ru ? "Активные маршруты (трекинг)" : "Live Corridor Tracker"}</h3>
+              <div class="space-y-2">
+                ${deals.map(d => {
+                  const st = getStage(d.stageId);
+                  return `
+                    <div onclick="openDealDrawer('${d.id}')" class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 cursor-pointer hover:border-[var(--primary)]/50">
+                      <div class="min-w-0">
+                        <div class="text-xs font-semibold truncate">${esc(d.custom?.cf2 || d.title)}</div>
+                        <div class="text-xs text-[var(--muted-foreground)]">${esc(d.custom?.cf1 || "—")} · ${Number(d.custom?.cf3 || 0).toLocaleString()} kg</div>
+                      </div>
+                      <span class="text-xs px-2 py-0.5 rounded-full font-medium shrink-0" style="background:${st?.color}20; color:${st?.color}">${esc(loc(st?.name))}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (id === "online_school") {
+        const byTrack = groupDealsByCustomField("cf1");
+        const byFormat = groupDealsByCustomField("cf2");
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Спрос по направлениям курсов" : "Enrollment by Course Track"}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${byTrack.length} ${ru ? "курса" : "tracks"}</span>
+              </div>
+              <div class="space-y-3">${renderMiniBarList(byTrack, "")}</div>
+            </div>
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">${ru ? "Форматы обучения" : "Learning Format Split"}</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">${ru ? "Выручка по форматам" : "Revenue Share"}</span>
+              </div>
+              <div class="space-y-3">${renderMiniBarList(byFormat, "")}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // construction
+      const byProj = groupDealsByCustomField("cf1");
+      const totalArea = deals.reduce((s, d) => s + (Number(d.custom?.cf2) || 0), 0);
+      const totalBudget = deals.reduce((s, d) => s + (Number(d.value) || 0), 0);
+      const costPerSqm = totalArea ? Math.round(totalBudget / totalArea) : 0;
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold">${ru ? "Объекты по типу работ" : "Project Type Breakdown"}</h3>
+              <span class="text-xs font-semibold text-[var(--primary)] tabular-nums">${totalArea} m²</span>
+            </div>
+            <div class="space-y-3">${renderMiniBarList(byProj, "")}</div>
+          </div>
+          <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold">${ru ? "Активные стройплощадки и прорабы" : "Active Job Sites & Foremen"}</h3>
+              <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${formatMoney(costPerSqm)}/m²</span>
+            </div>
+            <div class="space-y-2">
+              ${deals.map(d => `
+                <div onclick="openDealDrawer('${d.id}')" class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 cursor-pointer hover:border-[var(--primary)]/50">
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold truncate">${esc(d.title)}</div>
+                    <div class="text-xs text-[var(--muted-foreground)]">${ru ? "Прораб" : "Foreman"}: ${esc(d.custom?.cf3 || "—")} · ${esc(d.custom?.cf2 || "0")} m²</div>
+                  </div>
+                  <span class="text-xs font-semibold tabular-nums shrink-0">${formatMoney(d.value)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
     // VIEW 1: OVERVIEW DASHBOARD
     // =========================================================================
     function renderOverview() {
+      const presetObj = PRESETS[state.data.presetId] || PRESETS.real_estate;
+      const th = getIndustryTheme(state.data.presetId);
       const totalPipeline = state.data.deals.reduce((s, d) => s + (Number(d.value) || 0), 0);
       const wonStageIds = state.data.stages.filter(s => s.isWon).map(s => s.id);
       const lastStageId = state.data.stages[state.data.stages.length - 1]?.id;
@@ -1070,34 +1491,56 @@
 
       return `
         <div class="space-y-5 max-w-7xl mx-auto">
+          <!-- Industry Branded Banner -->
+          <div class="crm-card industry-tint border p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0" style="border-radius:${th.radius}">
+                ${th.icon}
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-sm font-bold truncate">${esc(state.data.brandName)}</h2>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${esc(loc(th.styleTag))}</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${esc(loc(presetObj.desc))}</p>
+              </div>
+            </div>
+            <button onclick="setView('customize')" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-medium transition-colors shrink-0">
+              ${t("navCustomize")} →
+            </button>
+          </div>
+
           <!-- KPI Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-4">
               <div class="text-xs font-medium text-[var(--muted-foreground)]">${t("kpiPipeline")}</div>
               <div class="text-2xl font-bold mt-1 tabular-nums">${formatMoney(totalPipeline)}</div>
               <div class="text-xs text-[var(--muted-foreground)] mt-1">${state.data.deals.length} ${t("dealsCount")}</div>
             </div>
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-4">
               <div class="text-xs font-medium text-[var(--muted-foreground)]">${t("kpiWon")}</div>
               <div class="text-2xl font-bold mt-1 tabular-nums" style="color:var(--success)">${formatMoney(wonValue)}</div>
               <div class="text-xs text-[var(--muted-foreground)] mt-1">${wonDeals.length} ${t("dealsCount")}</div>
             </div>
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-4">
               <div class="text-xs font-medium text-[var(--muted-foreground)]">${t("kpiActiveDeals")}</div>
               <div class="text-2xl font-bold mt-1 tabular-nums">${state.data.deals.length - wonDeals.length}</div>
               <div class="text-xs text-[var(--muted-foreground)] mt-1">${state.data.stages.length} ${state.lang === "ru" ? "этапов" : "stages"}</div>
             </div>
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+            <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-4">
               <div class="text-xs font-medium text-[var(--muted-foreground)]">${t("kpiOpenTasks")}</div>
               <div class="text-2xl font-bold mt-1 tabular-nums">${openTasks.length}</div>
               <div class="text-xs text-[var(--muted-foreground)] mt-1">${state.data.tasks.length} ${state.lang === "ru" ? "всего" : "total"}</div>
             </div>
           </div>
 
+          <!-- Industry-Specific Widgets (2 per template) -->
+          ${renderIndustryWidgets()}
+
           <!-- Main Panels -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <!-- Pipeline Breakdown -->
-            <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+            <div class="lg:col-span-7 crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
               <div class="flex items-center justify-between">
                 <h2 class="text-sm font-semibold">${t("pipelineByStage")}</h2>
                 <button onclick="setView('pipeline')" class="text-xs text-[var(--primary)] hover:underline font-medium">${t("viewAll")} →</button>
@@ -1107,7 +1550,7 @@
 
             <!-- Tasks & Activity -->
             <div class="lg:col-span-5 space-y-5">
-              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+              <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
                 <div class="flex items-center justify-between">
                   <h2 class="text-sm font-semibold">${t("upcomingTasks")}</h2>
                   <button onclick="setView('tasks')" class="text-xs text-[var(--primary)] hover:underline font-medium">${t("viewAll")} →</button>
@@ -1115,7 +1558,7 @@
                 <div class="space-y-2">${taskItems}</div>
               </div>
 
-              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+              <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
                 <h2 class="text-sm font-semibold">${t("recentActivity")}</h2>
                 <div class="space-y-3">${activityItems}</div>
               </div>
@@ -1477,21 +1920,32 @@
     function renderCustomize() {
       const templateCards = Object.values(PRESETS).map(p => {
         const isActive = p.id === state.data.presetId;
+        const th = getIndustryTheme(p.id);
+        const swatch = state.theme === "dark" ? th.accentDark : th.accentLight;
         return `
-          <div class="bg-[var(--card)] border ${isActive ? "border-[var(--primary)] ring-1 ring-[var(--primary)]" : "border-[var(--border)]"} rounded-xl p-4 flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-semibold">${esc(loc(p.name))}</h3>
-                ${isActive ? `<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] font-medium">${t("activeTemplate")}</span>` : ""}
+          <div class="crm-card bg-[var(--card)] border ${isActive ? "border-[var(--primary)] ring-1 ring-[var(--primary)]" : "border-[var(--border)]"} overflow-hidden flex flex-col justify-between">
+            <div class="h-1.5 w-full" style="background:${swatch}"></div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 flex items-center justify-center text-white shrink-0" style="background:${swatch}; border-radius:${th.radius}">${th.icon}</span>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-semibold truncate">${esc(loc(p.name))}</h3>
+                      <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(loc(th.styleTag))}</div>
+                    </div>
+                  </div>
+                  ${isActive ? `<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] font-medium shrink-0">${t("activeTemplate")}</span>` : ""}
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-2.5">${esc(loc(p.desc))}</p>
+                <div class="flex flex-wrap gap-1 mt-3">
+                  ${p.stages.map(s => `<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">${esc(loc(s.name))}</span>`).join("")}
+                </div>
               </div>
-              <p class="text-xs text-[var(--muted-foreground)] mt-1">${esc(loc(p.desc))}</p>
-              <div class="flex flex-wrap gap-1 mt-3">
-                ${p.stages.map(s => `<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">${esc(loc(s.name))}</span>`).join("")}
-              </div>
+              <button onclick="switchIndustry('${p.id}')" class="w-full py-1.5 rounded-lg text-xs font-medium transition-colors ${isActive ? "bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)]" : "text-white hover:opacity-90"}" ${!isActive ? `style="background:${swatch}"` : ""}>
+                ${isActive ? t("activeTemplate") : t("applyTemplate")}
+              </button>
             </div>
-            <button onclick="switchIndustry('${p.id}')" class="w-full py-1.5 rounded-lg text-xs font-medium transition-colors ${isActive ? "bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)]" : "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"}">
-              ${isActive ? t("activeTemplate") : t("applyTemplate")}
-            </button>
           </div>
         `;
       }).join("");
