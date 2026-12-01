@@ -3,11 +3,15 @@
 An interactive, single-file CRM demo designed for a **Fiverr portfolio**, showcasing core CRM workflows and live business-adaptability.
 
 ## Key Features
-- **Live Business Templates (4 Industries)**:
+- **Live Business Templates (8 Industries)**:
   - Real Estate Agency
   - Digital & IT Agency
   - Dental / Medical Clinic
   - Auto Detailing & Service
+  - E-commerce & Wholesale
+  - Logistics & Freight
+  - Online School / EdTech
+  - Construction & Renovation
 - **Live CRM Customizer**:
   - Rename workspace & switch currency (`$`, `€`, `£`, `₽`)
   - Add, rename, recolor, reorder, or remove pipeline stages

@@ -580,6 +580,182 @@
           { text: "Porsche 911 GT3 moved to In Bay #2", time: "1 hour ago" },
           { text: "Estimate sent to VP Logistics Fleet ($4,250)", time: "4 hours ago" }
         ]
+      },
+
+      ecommerce: {
+        id: "ecommerce",
+        brandName: "CartFlow CRM",
+        currency: "$",
+        name: { en: "E-commerce & Wholesale", ru: "E-commerce / Опт" },
+        desc: {
+          en: "B2B wholesale orders, quotes, invoicing, and fulfillment tracking.",
+          ru: "Заказы интернет-магазина, оптовые КП, оплаты и отгрузки."
+        },
+        stages: [
+          { id: "s1", name: { en: "New Order / RFQ", ru: "Новый заказ / Запрос" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Quote Sent", ru: "Счёт / КП" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Payment Pending", ru: "Ожидает оплаты" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Fulfillment", ru: "Сборка / Отгрузка" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Delivered", ru: "Доставлено" }, color: "#10b981", isWon: true }
+        ],
+        customFields: [
+          { id: "cf1", label: { en: "Sales Channel", ru: "Канал продаж" }, type: "select", options: ["Shopify", "Wholesale B2B", "Amazon", "Instagram"] },
+          { id: "cf2", label: { en: "Shipping", ru: "Доставка" }, type: "select", options: ["Express Air", "Standard Ground", "Pallet Freight"] },
+          { id: "cf3", label: { en: "Units / SKUs", ru: "Кол-во единиц" }, type: "number" }
+        ],
+        contacts: [
+          { id: "c1", name: "Rachel Green", company: "Urban Home Retail", email: "rachel@urbanhome.co", phone: "+1 (646) 555-0145", status: "client" },
+          { id: "c2", name: "Omar Farooq", company: "Nordic Gear Dist.", email: "omar@nordicgear.eu", phone: "+46 8 555 0192", status: "partner" },
+          { id: "c3", name: "Sofia Alvarez", company: "Sol Boutique", email: "sofia@solboutique.com", phone: "+1 (305) 555-0188", status: "lead" },
+          { id: "c4", name: "Ben Carter", company: "Direct Store Buyer", email: "bcarter@mail.com", phone: "+1 (512) 555-0120", status: "client" }
+        ],
+        deals: [
+          { id: "d1", title: "Q4 Wholesale Ceramic Line (400 pcs)", contactId: "c1", stageId: "s3", value: 12800, priority: "high", owner: "AK", custom: { cf1: "Wholesale B2B", cf2: "Pallet Freight", cf3: "400" }, notes: [{ text: "Net-15 invoice sent. Warehouse reserved stock.", time: "2h ago" }] },
+          { id: "d2", title: "EU Distributor Restock #884", contactId: "c2", stageId: "s4", value: 24500, priority: "high", owner: "JD", custom: { cf1: "Wholesale B2B", cf2: "Express Air", cf3: "850" }, notes: [{ text: "Customs papers cleared, DHL pickup at 4 PM.", time: "3h ago" }] },
+          { id: "d3", title: "Sample Kit + Custom Packaging", contactId: "c3", stageId: "s2", value: 3400, priority: "medium", owner: "MS", custom: { cf1: "Instagram", cf2: "Standard Ground", cf3: "120" }, notes: [{ text: "Sent tiered pricing sheet for private label.", time: "1d ago" }] },
+          { id: "d4", title: "VIP Bundle Order #10492", contactId: "c4", stageId: "s5", value: 1150, priority: "low", owner: "MS", custom: { cf1: "Shopify", cf2: "Express Air", cf3: "6" }, notes: [{ text: "Delivered on time. Sent 10% loyalty coupon.", time: "2d ago" }] }
+        ],
+        tasks: [
+          { id: "t1", title: "Confirm wire payment from Urban Home Retail", due: "Today", priority: "high", done: false, dealId: "d1" },
+          { id: "t2", title: "Send DHL tracking link to Omar Farooq", due: "Today", priority: "medium", done: false, dealId: "d2" },
+          { id: "t3", title: "Follow up on private label quote with Sofia", due: "Tomorrow", priority: "medium", done: false, dealId: "d3" }
+        ],
+        activity: [
+          { text: "EU Distributor Restock #884 moved to Fulfillment", time: "3 hours ago" },
+          { text: "Invoice sent to Urban Home Retail ($12,800)", time: "5 hours ago" },
+          { text: "VIP Bundle Order #10492 delivered", time: "2 days ago" }
+        ]
+      },
+
+      logistics: {
+        id: "logistics",
+        brandName: "RouteSync CRM",
+        currency: "$",
+        name: { en: "Logistics & Freight", ru: "Логистика и грузоперевозки" },
+        desc: {
+          en: "Freight RFQs, carrier quotes, dispatch bookings, and transit status.",
+          ru: "Заявки на перевозку, расчёт ставок, букинг и контроль в пути."
+        },
+        stages: [
+          { id: "s1", name: { en: "RFQ Received", ru: "Запрос ставки" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Rate Quoted", ru: "Ставка отправлена" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Booked", ru: "Забронировано" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "In Transit", ru: "В пути" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Delivered (POD)", ru: "Доставлено (POD)" }, color: "#10b981", isWon: true }
+        ],
+        customFields: [
+          { id: "cf1", label: { en: "Freight Mode", ru: "Тип перевозки" }, type: "select", options: ["Sea 40ft HC", "Air Freight", "FTL Truck", "LTL"] },
+          { id: "cf2", label: { en: "Route", ru: "Маршрут" }, type: "text" },
+          { id: "cf3", label: { en: "Weight (kg)", ru: "Вес (кг)" }, type: "number" }
+        ],
+        contacts: [
+          { id: "c1", name: "Lukas Weber", company: "RheinTech Mfg.", email: "l.weber@rheintech.de", phone: "+49 40 5550 184", status: "client" },
+          { id: "c2", name: "Mei Lin", company: "Shenzhen Solar Ltd", email: "meilin@szsolar.cn", phone: "+86 755 5550 132", status: "partner" },
+          { id: "c3", name: "Carlos Mendez", company: "AgroFresh Exports", email: "cmendez@agrofresh.mx", phone: "+52 55 5550 176", status: "lead" },
+          { id: "c4", name: "Sarah Jenkins", company: "Midwest Auto Parts", email: "sjenkins@mwauto.com", phone: "+1 (312) 555-0155", status: "client" }
+        ],
+        deals: [
+          { id: "d1", title: "2x 40ft Containers — Hamburg → NY", contactId: "c1", stageId: "s4", value: 14200, priority: "high", owner: "AK", custom: { cf1: "Sea 40ft HC", cf2: "Hamburg → New York", cf3: "38000" }, notes: [{ text: "Vessel departed on schedule. ETA Dec 12.", time: "2h ago" }] },
+          { id: "d2", title: "Urgent Air Cargo — Solar Inverters", contactId: "c2", stageId: "s3", value: 8900, priority: "high", owner: "JD", custom: { cf1: "Air Freight", cf2: "Shenzhen → Frankfurt", cf3: "1450" }, notes: [{ text: "AWB issued. Customs broker notified.", time: "5h ago" }] },
+          { id: "d3", title: "Reefer FTL Weekly Contract", contactId: "c3", stageId: "s2", value: 19500, priority: "medium", owner: "AK", custom: { cf1: "FTL Truck", cf2: "Monterrey → Dallas", cf3: "18000" }, notes: [{ text: "Quoted $3,900/load for 5 loads per month.", time: "1d ago" }] },
+          { id: "d4", title: "LTL Pallet Shipment #4490", contactId: "c4", stageId: "s5", value: 2350, priority: "low", owner: "MS", custom: { cf1: "LTL", cf2: "Chicago → Atlanta", cf3: "2100" }, notes: [{ text: "Signed POD uploaded to client portal.", time: "2d ago" }] }
+        ],
+        tasks: [
+          { id: "t1", title: "Send vessel ETA update to Lukas Weber", due: "Today", priority: "high", done: false, dealId: "d1" },
+          { id: "t2", title: "Verify customs commercial invoice for Air Cargo", due: "Today", priority: "high", done: false, dealId: "d2" },
+          { id: "t3", title: "Follow up on Reefer FTL quote with Carlos", due: "Dec 4", priority: "medium", done: false, dealId: "d3" }
+        ],
+        activity: [
+          { text: "2x 40ft Containers departed Hamburg port", time: "2 hours ago" },
+          { text: "AWB issued for Shenzhen Solar Ltd ($8,900)", time: "5 hours ago" },
+          { text: "Signed POD received for Midwest Auto Parts", time: "2 days ago" }
+        ]
+      },
+
+      online_school: {
+        id: "online_school",
+        brandName: "LearnPeak CRM",
+        currency: "$",
+        name: { en: "Online School / EdTech", ru: "Онлайн-школа / EdTech" },
+        desc: {
+          en: "Webinar leads, trial lessons, course offers, and student enrollment.",
+          ru: "Лиды с вебинаров, пробные уроки, рассрочки и зачисление."
+        },
+        stages: [
+          { id: "s1", name: { en: "Webinar / Lead", ru: "Заявка / Вебинар" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Trial Lesson", ru: "Пробный урок" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Offer Sent", ru: "Оффер отправлен" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Payment Plan", ru: "Рассрочка / Оплата" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Enrolled", ru: "Зачислен" }, color: "#10b981", isWon: true }
+        ],
+        customFields: [
+          { id: "cf1", label: { en: "Course Track", ru: "Направление" }, type: "select", options: ["Full-Stack Dev", "UI/UX Design", "Data & AI", "Business English"] },
+          { id: "cf2", label: { en: "Format", ru: "Формат" }, type: "select", options: ["Live Cohort", "1-on-1 Mentor", "Self-Paced"] },
+          { id: "cf3", label: { en: "Source", ru: "Источник" }, type: "select", options: ["Instagram", "YouTube", "Webinar", "Referral"] }
+        ],
+        contacts: [
+          { id: "c1", name: "Anna Smirnova", company: "Individual Student", email: "anna.s@example.com", phone: "+48 22 555 0141", status: "client" },
+          { id: "c2", name: "Mateo Silva", company: "Individual Student", email: "mateo.silva@example.com", phone: "+34 91 555 0189", status: "lead" },
+          { id: "c3", name: "Emily Watson", company: "Corp. Training (10 seats)", email: "ewatson@brighthr.co", phone: "+44 20 7946 0112", status: "partner" },
+          { id: "c4", name: "Timur Aliyev", company: "Individual Student", email: "timur.a@example.com", phone: "+1 (650) 555-0173", status: "client" }
+        ],
+        deals: [
+          { id: "d1", title: "Data & AI Bootcamp — Cohort #14", contactId: "c1", stageId: "s4", value: 1890, priority: "high", owner: "AK", custom: { cf1: "Data & AI", cf2: "Live Cohort", cf3: "Webinar" }, notes: [{ text: "Approved for 6-month installment plan.", time: "1h ago" }] },
+          { id: "d2", title: "UI/UX Pro + Portfolio Mentorship", contactId: "c2", stageId: "s2", value: 1450, priority: "medium", owner: "MS", custom: { cf1: "UI/UX Design", cf2: "1-on-1 Mentor", cf3: "YouTube" }, notes: [{ text: "Trial lesson booked for tomorrow 6 PM.", time: "4h ago" }] },
+          { id: "d3", title: "B2B Corporate Team License (10x)", contactId: "c3", stageId: "s3", value: 9500, priority: "high", owner: "AK", custom: { cf1: "Business English", cf2: "Live Cohort", cf3: "Referral" }, notes: [{ text: "HR director reviewing syllabus & invoice.", time: "1d ago" }] },
+          { id: "d4", title: "Full-Stack JS Track (Self-Paced)", contactId: "c4", stageId: "s5", value: 790, priority: "low", owner: "JD", custom: { cf1: "Full-Stack Dev", cf2: "Self-Paced", cf3: "Instagram" }, notes: [{ text: "Paid in full. LMS access granted.", time: "2d ago" }] }
+        ],
+        tasks: [
+          { id: "t1", title: "Send installment link to Anna Smirnova", due: "Today", priority: "high", done: false, dealId: "d1" },
+          { id: "t2", title: "Prepare corporate syllabus PDF for Emily Watson", due: "Today", priority: "high", done: false, dealId: "d3" },
+          { id: "t3", title: "Send Zoom link for Mateo's trial lesson", due: "Tomorrow", priority: "medium", done: false, dealId: "d2" }
+        ],
+        activity: [
+          { text: "Anna Smirnova approved for 6-month payment plan", time: "1 hour ago" },
+          { text: "Corporate proposal ($9,500) sent to BrightHR", time: "Yesterday" },
+          { text: "Timur Aliyev enrolled in Full-Stack JS Track", time: "2 days ago" }
+        ]
+      },
+
+      construction: {
+        id: "construction",
+        brandName: "BuildTrack CRM",
+        currency: "$",
+        name: { en: "Construction & Renovation", ru: "Строительство и ремонт" },
+        desc: {
+          en: "Site visits, project estimates, contracts, and build milestones.",
+          ru: "Выезд на замер, сметы, договоры и контроль этапов работ."
+        },
+        stages: [
+          { id: "s1", name: { en: "New Inquiry", ru: "Заявка" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Site Measure", ru: "Выезд / Замер" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Estimate Sent", ru: "Смета" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "In Construction", ru: "В работе" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Handover", ru: "Сдача объекта" }, color: "#10b981", isWon: true }
+        ],
+        customFields: [
+          { id: "cf1", label: { en: "Project Type", ru: "Тип работ" }, type: "select", options: ["Full Remodel", "Kitchen & Bath", "Commercial Fit-Out", "Custom Home"] },
+          { id: "cf2", label: { en: "Area (m²)", ru: "Площадь (м²)" }, type: "number" },
+          { id: "cf3", label: { en: "Foreman", ru: "Прораб" }, type: "text" }
+        ],
+        contacts: [
+          { id: "c1", name: "Robert Hayes", company: "Hayes Residence", email: "rhayes@example.com", phone: "+1 (512) 555-0164", status: "client" },
+          { id: "c2", name: "Nadia Koury", company: "Bistro Noir LLC", email: "nadia@bistronoir.com", phone: "+1 (512) 555-0199", status: "lead" },
+          { id: "c3", name: "Paul Novak", company: "Novak Family", email: "pnovak@example.com", phone: "+1 (512) 555-0131", status: "client" }
+        ],
+        deals: [
+          { id: "d1", title: "Turnkey Apartment Remodel 115m²", contactId: "c1", stageId: "s4", value: 68000, priority: "high", owner: "AK", custom: { cf1: "Full Remodel", cf2: "115", cf3: "Mike T." }, notes: [{ text: "Electrical rough-in passed city inspection.", time: "2h ago" }] },
+          { id: "d2", title: "Restaurant Interior Fit-Out", contactId: "c2", stageId: "s3", value: 145000, priority: "high", owner: "JD", custom: { cf1: "Commercial Fit-Out", cf2: "260", cf3: "Steve R." }, notes: [{ text: "Submitted itemized HVAC & lighting estimate.", time: "1d ago" }] },
+          { id: "d3", title: "Modern Kitchen & Master Bath", contactId: "c3", stageId: "s5", value: 34500, priority: "medium", owner: "AK", custom: { cf1: "Kitchen & Bath", cf2: "48", cf3: "Mike T." }, notes: [{ text: "Final walkthrough signed. Warranty issued.", time: "3d ago" }] }
+        ],
+        tasks: [
+          { id: "t1", title: "Order tile batch #2 for Hayes Residence", due: "Today", priority: "high", done: false, dealId: "d1" },
+          { id: "t2", title: "Review commercial permit timeline with Nadia", due: "Tomorrow", priority: "high", done: false, dealId: "d2" }
+        ],
+        activity: [
+          { text: "Electrical inspection passed at Hayes Residence", time: "2 hours ago" },
+          { text: "Estimate ($145,000) sent to Bistro Noir LLC", time: "Yesterday" }
+        ]
       }
     };
 
