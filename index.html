@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexCRM — Adaptable Multi-Industry CRM Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --sidebar: #ffffff;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --sidebar: #0f172a;
+        --card: #131c31;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --border: #1e293b;
+        --card-border: #1e293b;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --error: #f87171;
+      }
+    }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
+
+    * { box-sizing: border-box; }
+    .kanban-col { min-width: 280px; width: 280px; }
+    @media (min-width: 1280px) { .kanban-col { min-width: 290px; width: 290px; } }
+    .drag-over {
+      outline: 2px dashed var(--primary);
+      outline-offset: -2px;
+      background-color: color-mix(in srgb, var(--primary) 6%, transparent);
+    }
+    .card-dragging { opacity: 0.45; transform: scale(0.98); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    .toast-enter { animation: slideUp 0.2s ease-out; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="app" class="flex min-h-screen w-full overflow-x-hidden">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-black/50 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <!-- Brand Header -->
+      <div class="h-14 px-4 flex items-center justify-between border-b border-[var(--border)]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="brand-icon" class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+            F
+          </div>
+          <div class="min-w-0">
+            <div id="brand-name" class="font-semibold text-sm truncate">FlexCRM</div>
+            <div id="brand-industry-label" class="text-xs text-[var(--muted-foreground)] truncate">Real Estate</div>
+          </div>
+        </div>
+        <button class="lg:hidden p-1.5 rounded-md hover:bg-[var(--card)] text-[var(--muted-foreground)]" onclick="toggleMobileSidebar(false)" aria-label="Close menu">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Quick Industry Switcher in Sidebar -->
+      <div class="p-3 border-b border-[var(--border)]">
+        <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5" data-i18n="businessPreset">Business Template</label>
+        <select id="sidebar-industry-select" onchange="switchIndustry(this.value)" class="w-full text-xs bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--primary)] cursor-pointer">
+        </select>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="sidebar-nav">
+        <button data-nav="overview" onclick="setView('overview')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span data-i18n="navOverview">Overview</span>
+        </button>
+        <button data-nav="pipeline" onclick="setView('pipeline')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+            <span data-i18n="navPipeline">Pipeline</span>
+          </span>
+          <span id="nav-deals-count" class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">0</span>
+        </button>
+        <button data-nav="contacts" onclick="setView('contacts')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span data-i18n="navContacts">Contacts</span>
+          </span>
+          <span id="nav-contacts-count" class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">0</span>
+        </button>
+        <button data-nav="tasks" onclick="setView('tasks')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span data-i18n="navTasks">Tasks</span>
+          </span>
+          <span id="nav-tasks-count" class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">0</span>
+        </button>
+
+        <div class="pt-3 mt-3 border-t border-[var(--border)]">
+          <div class="px-3 pb-1.5 text-xs font-medium text-[var(--muted-foreground)]" data-i18n="navAdaptSection">Adaptability</div>
+          <button data-nav="customize" onclick="setView('customize')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+              <span data-i18n="navCustomize">Customize CRM</span>
+            </span>
+            <span class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--primary)]/15 text-[var(--primary)] font-medium" data-i18n="liveBadge">Live</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-[var(--border)] space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-[var(--muted-foreground)]" data-i18n="language">Language</span>
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5">
+            <button id="lang-en" onclick="setLang('en')" class="px-2 py-0.5 text-xs font-medium rounded-md transition-colors">EN</button>
+            <button id="lang-ru" onclick="setLang('ru')" class="px-2 py-0.5 text-xs font-medium rounded-md transition-colors">RU</button>
+          </div>
+        </div>
+        <button onclick="resetDemo()" class="w-full flex items-center justify-center gap-1.5 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] py-1.5 px-2 rounded-lg border border-[var(--border)] hover:bg-[var(--card)] transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span data-i18n="resetDemo">Reset Demo Data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 h-14 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)] px-4 lg:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button class="lg:hidden p-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" onclick="toggleMobileSidebar(true)" aria-label="Open menu">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 id="page-title" class="text-base font-semibold truncate">Overview</h1>
+          <span id="header-preset-pill" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>
+            <span id="header-preset-name">Real Estate</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative hidden md:block">
+            <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+            <input id="global-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Search deals, contacts..." class="w-52 lg:w-64 pl-8 pr-3 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <button id="primary-cta" onclick="openNewDealModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition-opacity shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span id="primary-cta-label" data-i18n="newDeal">New Deal</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main View Content -->
+      <main id="main-content" class="flex-1 p-4 lg:p-6 min-w-0"></main>
+    </div>
+  </div>
+
+  <!-- Deal Detail Slide-Over Drawer -->
+  <div id="deal-drawer-overlay" class="fixed inset-0 z-50 bg-black/50 hidden" onclick="closeDealDrawer()"></div>
+  <aside id="deal-drawer" class="fixed top-0 right-0 z-50 h-screen w-full max-w-md bg-[var(--background)] border-l border-[var(--border)] shadow-xl flex flex-col transition-transform duration-200 translate-x-full">
+    <div id="deal-drawer-content" class="flex flex-col h-full"></div>
+  </aside>
+
+  <!-- Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-black/50 hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+    <div id="modal-box" class="w-full max-w-lg bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // I18N DICTIONARY (EN / RU)
+    // =========================================================================
+    const I18N = {
+      en: {
+        businessPreset: "Business Template",
+        navOverview: "Overview",
+        navPipeline: "Pipeline",
+        navContacts: "Contacts",
+        navTasks: "Tasks",
+        navAdaptSection: "Adaptability",
+        navCustomize: "Customize CRM",
+        liveBadge: "Live",
+        language: "Language",
+        resetDemo: "Reset Demo Data",
+        newDeal: "New Deal",
+        newContact: "New Contact",
+        newTask: "New Task",
+        searchPlaceholder: "Search deals, contacts...",
+        kpiPipeline: "Total Pipeline",
+        kpiWon: "Closed Won",
+        kpiActiveDeals: "Active Deals",
+        kpiOpenTasks: "Open Tasks",
+        pipelineByStage: "Pipeline by Stage",
+        upcomingTasks: "Upcoming Tasks",
+        recentActivity: "Recent Activity",
+        viewAll: "View all",
+        noTasks: "All caught up! No pending tasks.",
+        noDeals: "No deals in this stage.",
+        addDeal: "Add Deal",
+        editStages: "Edit Stages",
+        allPriorities: "All Priorities",
+        priorityHigh: "High",
+        priorityMedium: "Medium",
+        priorityLow: "Low",
+        dealsCount: "deals",
+        exportCsv: "Export CSV",
+        allStatuses: "All Statuses",
+        statusLead: "Lead",
+        statusClient: "Client",
+        statusPartner: "Partner",
+        colName: "Name",
+        colCompany: "Company",
+        colContact: "Contact Info",
+        colStatus: "Status",
+        colValue: "Deals Value",
+        colActions: "Actions",
+        addTaskPlaceholder: "Add a follow-up call, email, or meeting...",
+        filterAll: "All",
+        filterOpen: "Open",
+        filterDone: "Completed",
+        customizeTitle: "Adapt CRM to Any Business",
+        customizeSubtitle: "Switch industry templates instantly, or customize your brand, pipeline stages, and custom fields below. Every change updates the entire CRM in real time.",
+        industryTemplates: "1. Industry Templates",
+        activeTemplate: "Active",
+        applyTemplate: "Switch to Template",
+        brandSettings: "2. Workspace Branding & Currency",
+        workspaceName: "Workspace Name",
+        currencySymbol: "Currency",
+        saveBranding: "Save Branding",
+        stagesBuilder: "3. Pipeline Stages Builder",
+        addStage: "Add Stage",
+        stageNamePlaceholder: "New stage name...",
+        fieldsBuilder: "4. Custom Industry Fields",
+        addField: "Add Field",
+        fieldLabelPlaceholder: "Field label (e.g. Budget, Car Model)...",
+        fieldTypeText: "Text",
+        fieldTypeNumber: "Number",
+        fieldTypeSelect: "Dropdown",
+        fieldOptionsPlaceholder: "Options (comma-separated)",
+        dealDetails: "Deal Details",
+        stage: "Stage",
+        value: "Value",
+        contact: "Contact",
+        priority: "Priority",
+        owner: "Owner",
+        customFields: "Business-Specific Fields",
+        notesActivity: "Notes & Activity",
+        addNotePlaceholder: "Write a call summary or internal note...",
+        postNote: "Add Note",
+        deleteDeal: "Delete Deal",
+        saveChanges: "Save Changes",
+        cancel: "Cancel",
+        createDeal: "Create Deal",
+        createContact: "Create Contact",
+        dealTitle: "Deal / Request Title",
+        companyLabel: "Company / Organization",
+        emailLabel: "Email",
+        phoneLabel: "Phone",
+        dueDate: "Due Date",
+        linkedDeal: "Linked Deal",
+        none: "None",
+        toastSwitched: "Switched template to",
+        toastDealCreated: "Deal created",
+        toastDealMoved: "Moved to",
+        toastDealDeleted: "Deal deleted",
+        toastContactCreated: "Contact added",
+        toastContactDeleted: "Contact removed",
+        toastCsvExported: "Contacts exported to CSV",
+        toastSaved: "Changes saved",
+        toastReset: "Demo data reset",
+        dragHint: "Drag cards between columns or click any card to inspect & edit."
+      },
+      ru: {
+        businessPreset: "Шаблон бизнеса",
+        navOverview: "Обзор",
+        navPipeline: "Воронка",
+        navContacts: "Контакты",
+        navTasks: "Задачи",
+        navAdaptSection: "Адаптация",
+        navCustomize: "Настроить CRM",
+        liveBadge: "Live",
+        language: "Язык",
+        resetDemo: "Сбросить демо",
+        newDeal: "Новая сделка",
+        newContact: "Новый контакт",
+        newTask: "Новая задача",
+        searchPlaceholder: "Поиск сделок, контактов...",
+        kpiPipeline: "Объём воронки",
+        kpiWon: "Успешно закрыто",
+        kpiActiveDeals: "Активные сделки",
+        kpiOpenTasks: "Открытые задачи",
+        pipelineByStage: "Воронка по этапам",
+        upcomingTasks: "Ближайшие задачи",
+        recentActivity: "Последняя активность",
+        viewAll: "Все",
+        noTasks: "Все задачи выполнены!",
+        noDeals: "Нет сделок на этом этапе.",
+        addDeal: "Добавить",
+        editStages: "Настроить этапы",
+        allPriorities: "Все приоритеты",
+        priorityHigh: "Высокий",
+        priorityMedium: "Средний",
+        priorityLow: "Низкий",
+        dealsCount: "сд.",
+        exportCsv: "Экспорт CSV",
+        allStatuses: "Все статусы",
+        statusLead: "Лид",
+        statusClient: "Клиент",
+        statusPartner: "Партнёр",
+        colName: "Имя",
+        colCompany: "Компания",
+        colContact: "Контакты",
+        colStatus: "Статус",
+        colValue: "Сумма сделок",
+        colActions: "Действия",
+        addTaskPlaceholder: "Добавить звонок, письмо или встречу...",
+        filterAll: "Все",
+        filterOpen: "Открытые",
+        filterDone: "Выполненные",
+        customizeTitle: "Адаптация CRM под любой бизнес",
+        customizeSubtitle: "Переключайте отраслевые шаблоны в один клик или настраивайте название, этапы воронки и кастомные поля. Все изменения сразу применяются во всей CRM.",
+        industryTemplates: "1. Отраслевые шаблоны",
+        activeTemplate: "Активен",
+        applyTemplate: "Выбрать шаблон",
+        brandSettings: "2. Брендинг и валюта",
+        workspaceName: "Название компании / CRM",
+        currencySymbol: "Валюта",
+        saveBranding: "Сохранить",
+        stagesBuilder: "3. Конструктор этапов воронки",
+        addStage: "Добавить этап",
+        stageNamePlaceholder: "Название нового этапа...",
+        fieldsBuilder: "4. Кастомные поля бизнеса",
+        addField: "Добавить поле",
+        fieldLabelPlaceholder: "Название поля (напр. Район, Марка авто)...",
+        fieldTypeText: "Текст",
+        fieldTypeNumber: "Число",
+        fieldTypeSelect: "Список",
+        fieldOptionsPlaceholder: "Варианты через запятую",
+        dealDetails: "Карточка сделки",
+        stage: "Этап",
+        value: "Сумма",
+        contact: "Контакт",
+        priority: "Приоритет",
+        owner: "Ответственный",
+        customFields: "Поля под бизнес",
+        notesActivity: "Заметки и история",
+        addNotePlaceholder: "Напишите итог звонка или комментарий...",
+        postNote: "Добавить",
+        deleteDeal: "Удалить сделку",
+        saveChanges: "Сохранить",
+        cancel: "Отмена",
+        createDeal: "Создать сделку",
+        createContact: "Добавить контакт",
+        dealTitle: "Название сделки / заявки",
+        companyLabel: "Компания / Организация",
+        emailLabel: "Email",
+        phoneLabel: "Телефон",
+        dueDate: "Срок",
+        linkedDeal: "Связанная сделка",
+        none: "Нет",
+        toastSwitched: "Применён шаблон:",
+        toastDealCreated: "Сделка создана",
+        toastDealMoved: "Перемещено в",
+        toastDealDeleted: "Сделка удалена",
+        toastContactCreated: "Контакт добавлен",
+        toastContactDeleted: "Контакт удалён",
+        toastCsvExported: "Контакты экспортированы в CSV",
+        toastSaved: "Изменения сохранены",
+        toastReset: "Демо-данные сброшены",
+        dragHint: "Перетаскивайте карточки между колонками или нажмите на сделку для редактирования."
+      }
+    };
+
+    // =========================================================================
+    // INDUSTRY PRESETS (4 COMPLETE BUSINESS TEMPLATES)
+    // =========================================================================
+    const PRESETS = {
+      real_estate: {
+        id: "real_estate",
+        brandName: "Apex Realty CRM",
+        currency: "$",
+        name: { en: "Real Estate Agency", ru: "Агентство недвижимости" },
+        desc: {
+          en: "Property listings, viewings, offers, and escrow tracking.",
+          ru: "Объекты, показы, офферы и сопровождение сделок."
+        },
+        stages: [
+          { id: "s1", name: { en: "New Inquiry", ru: "Новая заявка" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Property Viewing", ru: "Показ объекта" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Offer Made", ru: "Оффер" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Contract & Escrow", ru: "Договор / Эскроу" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Closed Won", ru: "Сделка закрыта" }, color: "#10b981", isWon: true }
+        ],
+        customFields: [
+          { id: "cf1", label: { en: "Property Type", ru: "Тип объекта" }, type: "select", options: ["Apartment", "Villa", "Penthouse", "Commercial"] },
+          { id: "cf2", label: { en: "District", ru: "Район" }, type: "text" },
+          { id: "cf3", label: { en: "Bedrooms", ru: "Спальни" }, type: "number" }
+        ],
+        contacts: [
+          { id: "c1", name: "Elena Rostova", company: "Private Buyer", email: "elena.r@example.com", phone: "+1 (305) 555-0142", status: "client" },
+          { id: "c2", name: "Marcus Vance", company: "Vance Capital", email: "m.vance@vancecap.io", phone: "+1 (305) 555-0198", status: "lead" },
+          { id: "c3", name: "Sophia Chen", company: "Horizon Investments", email: "schen@horizon.co", phone: "+1 (305) 555-0174", status: "client" },
+          { id: "c4", name: "David Miller", company: "Private Buyer", email: "dmiller@mail.com", phone: "+1 (305) 555-0115", status: "lead" },
+          { id: "c5", name: "Liam O'Connor", company: "Coastal Partners", email: "liam@coastal.com", phone: "+1 (305) 555-0163", status: "partner" }
+        ],
+        deals: [
+          { id: "d1", title: "Oceanview Penthouse #42B", contactId: "c1", stageId: "s3", value: 1450000, priority: "high", owner: "AK", custom: { cf1: "Penthouse", cf2: "Brickell", cf3: "3" }, notes: [{ text: "Client loved the terrace view. Preparing counter-offer.", time: "2h ago" }] },
+          { id: "d2", title: "Downtown Retail Space 240m²", contactId: "c2", stageId: "s2", value: 890000, priority: "high", owner: "JD", custom: { cf1: "Commercial", cf2: "Downtown", cf3: "0" }, notes: [{ text: "Second site visit scheduled with architect.", time: "5h ago" }] },
+          { id: "d3", title: "Coral Gables Family Villa", contactId: "c3", stageId: "s4", value: 2100000, priority: "medium", owner: "AK", custom: { cf1: "Villa", cf2: "Coral Gables", cf3: "5" }, notes: [{ text: "Inspection passed, awaiting title insurance.", time: "1d ago" }] },
+          { id: "d4", title: "2BR Loft Near Park", contactId: "c4", stageId: "s1", value: 420000, priority: "low", owner: "MS", custom: { cf1: "Apartment", cf2: "Midtown", cf3: "2" }, notes: [{ text: "Inbound lead from website form.", time: "1d ago" }] },
+          { id: "d5", title: "Bayfront Condo Unit 12A", contactId: "c5", stageId: "s5", value: 760000, priority: "medium", owner: "JD", custom: { cf1: "Apartment", cf2: "Edgewater", cf3: "2" }, notes: [{ text: "Keys handed over! Commission settled.", time: "2d ago" }] }
+        ],
+        tasks: [
+          { id: "t1", title: "Send updated floorplan to Elena Rostova", due: "Today", priority: "high", done: false, dealId: "d1" },
+          { id: "t2", title: "Confirm escrow wire with title company", due: "Tomorrow", priority: "high", done: false, dealId: "d3" },
+          { id: "t3", title: "Call David Miller to qualify mortgage pre-approval", due: "Dec 3", priority: "medium", done: false, dealId: "d4" },
+          { id: "t4", title: "Upload signed closing docs for Bayfront Condo", due: "Done", priority: "low", done: true, dealId: "d5" }
+        ],
+        activity: [
+          { text: "Elena Rostova's deal moved to Offer Made", time: "2 hours ago" },
+          { text: "New inquiry received: 2BR Loft Near Park", time: "5 hours ago" },
+          { text: "Bayfront Condo Unit 12A marked Closed Won ($760,000)", time: "Yesterday" }
+        ]
+      },
+
+      digital_agency: {
+        id: "digital_agency",
+        brandName: "Nova Studio CRM",
+        currency: "$",
+        name: { en: "Digital & IT Agency", ru: "Digital / IT-агентство" },
+        desc: {
+          en: "B2B leads, discovery calls, proposals, and monthly retainers.",
+          ru: "B2B-лиды, брифы, коммерческие предложения и ретейнеры."
+        },
+        stages: [
+          { id: "s1", name: { en: "New Lead", ru: "Новый лид" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Discovery Call", ru: "Бриф / Созвон" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Proposal Sent", ru: "КП отправлено" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Negotiation", ru: "Переговоры" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Retainer Signed", ru: "Контракт подписан" }, color: "#10b981", isWon: true }
+        ],
+        customFields: [
+          { id: "cf1", label: { en: "Service Package", ru: "Услуга" }, type: "select", options: ["Web App / SaaS", "UI/UX Redesign", "SEO & Ads", "AI Automation"] },
+          { id: "cf2", label: { en: "Lead Source", ru: "Источник" }, type: "select", options: ["Fiverr", "LinkedIn", "Referral", "Website"] },
+          { id: "cf3", label: { en: "Est. Weeks", ru: "Срок (нед.)" }, type: "number" }
+        ],
+        contacts: [
+          { id: "c1", name: "Alexei Volkov", company: "FinPulse SaaS", email: "alexei@finpulse.io", phone: "+44 20 7946 0921", status: "client" },
+          { id: "c2", name: "Hannah Brooks", company: "GreenCart Commerce", email: "hannah@greencart.co", phone: "+1 (415) 555-0182", status: "lead" },
+          { id: "c3", name: "Kenji Sato", company: "Kura Robotics", email: "ksato@kurarobotics.jp", phone: "+81 3-5555-0190", status: "client" },
+          { id: "c4", name: "Claire Dubois", company: "Atelier Mode", email: "claire@ateliermode.fr", phone: "+33 1 55 55 01 44", status: "lead" }
+        ],
+        deals: [
+          { id: "d1", title: "Custom Billing Portal & CRM", contactId: "c1", stageId: "s4", value: 18500, priority: "high", owner: "AK", custom: { cf1: "Web App / SaaS", cf2: "Referral", cf3: "6" }, notes: [{ text: "Reviewed SOW. Finalizing milestone schedule.", time: "1h ago" }] },
+          { id: "d2", title: "Shopify Headless Redesign", contactId: "c2", stageId: "s3", value: 9200, priority: "high", owner: "MS", custom: { cf1: "UI/UX Redesign", cf2: "LinkedIn", cf3: "4" }, notes: [{ text: "Sent Figma prototype + pricing tiers.", time: "4h ago" }] },
+          { id: "d3", title: "AI Support Agent Integration", contactId: "c3", stageId: "s5", value: 14000, priority: "medium", owner: "AK", custom: { cf1: "AI Automation", cf2: "Website", cf3: "5" }, notes: [{ text: "50% deposit received. Kickoff on Monday.", time: "1d ago" }] },
+          { id: "d4", title: "Q1 Performance Ads Audit", contactId: "c4", stageId: "s1", value: 3800, priority: "low", owner: "JD", custom: { cf1: "SEO & Ads", cf2: "Fiverr", cf3: "2" }, notes: [{ text: "Requested portfolio examples.", time: "1d ago" }] }
+        ],
+        tasks: [
+          { id: "t1", title: "Finalize milestone contract for FinPulse", due: "Today", priority: "high", done: false, dealId: "d1" },
+          { id: "t2", title: "Follow up on GreenCart redesign proposal", due: "Tomorrow", priority: "medium", done: false, dealId: "d2" },
+          { id: "t3", title: "Send Fiverr portfolio deck to Claire Dubois", due: "Dec 3", priority: "low", done: false, dealId: "d4" }
+        ],
+        activity: [
+          { text: "Proposal viewed by Hannah Brooks (GreenCart)", time: "1 hour ago" },
+          { text: "AI Support Agent Integration signed ($14,000)", time: "Yesterday" },
+          { text: "New Fiverr inquiry from Atelier Mode", time: "2 days ago" }
+        ]
+      },
+
+      medical_clinic: {
+        id: "medical_clinic",
+        brandName: "Lumia Clinic CRM",
+        currency: "$",
+        name: { en: "Dental / Medical Clinic", ru: "Клиника / Стоматология" },
+        desc: {
+          en: "Patient intake, consultations, treatment plans, and follow-ups.",
+          ru: "Запись пациентов, консультации, планы лечения и визиты."
+        },
+        stages: [
+          { id: "s1", name: { en: "New Patient", ru: "Новый пациент" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Consultation", ru: "Консультация" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Treatment Plan", ru: "План лечения" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Scheduled", ru: "Записан" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Completed", ru: "Завершено" }, color: "#10b981", isWon: true }
+        ],
+        customFields: [
+          { id: "cf1", label: { en: "Treatment", ru: "Процедура" }, type: "select", options: ["Aligners", "Implant", "Whitening", "Checkup"] },
+          { id: "cf2", label: { en: "Doctor", ru: "Врач" }, type: "text" },
+          { id: "cf3", label: { en: "Insurance", ru: "Страховка" }, type: "select", options: ["PPO Covered", "Self-Pay", "Installments"] }
+        ],
+        contacts: [
+          { id: "c1", name: "Olivia Bennett", company: "Self-Pay", email: "olivia.b@example.com", phone: "+1 (212) 555-0134", status: "client" },
+          { id: "c2", name: "Noah Patel", company: "Delta Dental", email: "npatel@example.com", phone: "+1 (212) 555-0177", status: "lead" },
+          { id: "c3", name: "Mia Kowalski", company: "Cigna Health", email: "mia.k@example.com", phone: "+1 (212) 555-0151", status: "client" },
+          { id: "c4", name: "Lucas Garcia", company: "Self-Pay", email: "lgarcia@example.com", phone: "+1 (212) 555-0129", status: "lead" }
+        ],
+        deals: [
+          { id: "d1", title: "Invisalign Full Arch Package", contactId: "c1", stageId: "s3", value: 4800, priority: "high", owner: "DR", custom: { cf1: "Aligners", cf2: "Dr. Evans", cf3: "Installments" }, notes: [{ text: "3D scan completed. Sent 12-month payment plan.", time: "3h ago" }] },
+          { id: "d2", title: "Single Titanium Implant", contactId: "c2", stageId: "s2", value: 3200, priority: "high", owner: "DR", custom: { cf1: "Implant", cf2: "Dr. Kim", cf3: "PPO Covered" }, notes: [{ text: "CT scan booked for Thursday morning.", time: "6h ago" }] },
+          { id: "d3", title: "Laser Whitening & Hygiene", contactId: "c3", stageId: "s5", value: 650, priority: "low", owner: "AL", custom: { cf1: "Whitening", cf2: "Dr. Evans", cf3: "Self-Pay" }, notes: [{ text: "Patient left a 5-star Google review!", time: "1d ago" }] },
+          { id: "d4", title: "Annual Dental Checkup + X-Ray", contactId: "c4", stageId: "s1", value: 280, priority: "medium", owner: "AL", custom: { cf1: "Checkup", cf2: "Dr. Patel", cf3: "Self-Pay" }, notes: [{ text: "Requested evening slot.", time: "1d ago" }] }
+        ],
+        tasks: [
+          { id: "t1", title: "Send SMS reminder to Olivia Bennett", due: "Today", priority: "high", done: false, dealId: "d1" },
+          { id: "t2", title: "Verify Delta Dental pre-authorization for Noah", due: "Tomorrow", priority: "high", done: false, dealId: "d2" },
+          { id: "t3", title: "Call Lucas Garcia with available evening slots", due: "Dec 3", priority: "medium", done: false, dealId: "d4" }
+        ],
+        activity: [
+          { text: "3D scan attached to Olivia Bennett's treatment plan", time: "3 hours ago" },
+          { text: "Mia Kowalski completed Laser Whitening ($650)", time: "Yesterday" },
+          { text: "New online booking from Lucas Garcia", time: "Yesterday" }
+        ]
+      },
+
+      auto_studio: {
+        id: "auto_studio",
+        brandName: "Torque Studio CRM",
+        currency: "$",
+        name: { en: "Auto Detailing & Service", ru: "Автосервис / Детейлинг" },
+        desc: {
+          en: "Vehicle intake, service estimates, bay status, and pickup alerts.",
+          ru: "Приёмка авто, сметы, статус в боксе и выдача клиенту."
+        },
+        stages: [
+          { id: "s1", name: { en: "Request", ru: "Заявка" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Estimate Sent", ru: "Смета" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "In Bay", ru: "В работе" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Quality Check", ru: "Контроль" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Delivered", ru: "Выдан" }, color: "#10b981", isWon: true }
+        ],
+        customFields: [
+          { id: "cf1", label: { en: "Vehicle", ru: "Автомобиль" }, type: "text" },
+          { id: "cf2", label: { en: "Service", ru: "Услуга" }, type: "select", options: ["Full PPF Wrap", "Ceramic Coating", "Stage 1 Tune", "Maintenance"] },
+          { id: "cf3", label: { en: "Est. Hours", ru: "Нормо-часы" }, type: "number" }
+        ],
+        contacts: [
+          { id: "c1", name: "Daniel Harper", company: "Private Owner", email: "dharper@example.com", phone: "+1 (310) 555-0191", status: "client" },
+          { id: "c2", name: "Viktor Petrov", company: "VP Logistics Fleet", email: "viktor@vplogistics.com", phone: "+1 (310) 555-0148", status: "partner" },
+          { id: "c3", name: "Chloe Kim", company: "Private Owner", email: "chloek@example.com", phone: "+1 (310) 555-0166", status: "lead" }
+        ],
+        deals: [
+          { id: "d1", title: "Full Satin PPF + Ceramic", contactId: "c1", stageId: "s3", value: 6400, priority: "high", owner: "MK", custom: { cf1: "2024 Porsche 911 GT3", cf2: "Full PPF Wrap", cf3: "28" }, notes: [{ text: "Front bumper and hood wrapped. Curing overnight.", time: "1h ago" }] },
+          { id: "d2", title: "Fleet 5x Sprinter Maintenance", contactId: "c2", stageId: "s2", value: 4250, priority: "medium", owner: "MK", custom: { cf1: "Mercedes Sprinter x5", cf2: "Maintenance", cf3: "16" }, notes: [{ text: "Sent bulk discount invoice for approval.", time: "4h ago" }] },
+          { id: "d3", title: "Paint Correction & 5yr Ceramic", contactId: "c3", stageId: "s1", value: 1850, priority: "low", owner: "RT", custom: { cf1: "BMW M3 Competition", cf2: "Ceramic Coating", cf3: "10" }, notes: [{ text: "Asked about loaner car availability.", time: "1d ago" }] }
+        ],
+        tasks: [
+          { id: "t1", title: "Inspect PPF edges on Porsche 911 GT3", due: "Today", priority: "high", done: false, dealId: "d1" },
+          { id: "t2", title: "Order oil filters for VP Logistics fleet", due: "Tomorrow", priority: "medium", done: false, dealId: "d2" }
+        ],
+        activity: [
+          { text: "Porsche 911 GT3 moved to In Bay #2", time: "1 hour ago" },
+          { text: "Estimate sent to VP Logistics Fleet ($4,250)", time: "4 hours ago" }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // APP STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "flexcrm_portfolio_demo_v1";
+
+    function clonePreset(presetId) {
+      const p = JSON.parse(JSON.stringify(PRESETS[presetId] || PRESETS.real_estate));
+      return {
+        presetId: p.id,
+        brandName: p.brandName,
+        currency: p.currency,
+        stages: p.stages,
+        customFields: p.customFields,
+        contacts: p.contacts,
+        deals: p.deals,
+        tasks: p.tasks,
+        activity: p.activity
+      };
+    }
+
+    let state = {
+      lang: "en",
+      view: "overview",
+      search: "",
+      pipelinePriorityFilter: "all",
+      contactStatusFilter: "all",
+      taskFilter: "all",
+      activeDealId: null,
+      data: clonePreset("real_estate")
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.data && parsed.data.stages) {
+            state = { ...state, ...parsed, activeDealId: null };
+          }
+        }
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
+          view: state.view,
+          data: state.data
+        }));
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function loc(val) {
+      if (typeof val === "string") return val;
+      if (val && typeof val === "object") return val[state.lang] || val.en || "";
+      return "";
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      return `${state.data.currency}${n.toLocaleString("en-US")}`;
+    }
+
+    function getContact(id) {
+      return state.data.contacts.find(c => c.id === id);
+    }
+
+    function getStage(id) {
+      return state.data.stages.find(s => s.id === id);
+    }
+
+    function getDeal(id) {
+      return state.data.deals.find(d => d.id === id);
+    }
+
+    function initials(name) {
+      return (name || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "toast-enter pointer-events-auto px-3.5 py-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs font-medium text-[var(--foreground)] flex items-center gap-2";
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-[var(--primary)]"></span><span>${esc(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.2s";
+        setTimeout(() => el.remove(), 200);
+      }, 2400);
+    }
+
+    function logActivity(text) {
+      state.data.activity.unshift({ text, time: state.lang === "ru" ? "Только что" : "Just now" });
+      if (state.data.activity.length > 12) state.data.activity.pop();
+    }
+
+    // =========================================================================
+    // NAVIGATION & GLOBAL ACTIONS
+    // =========================================================================
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (open) {
+        sb.classList.remove("-translate-x-full");
+        bd.classList.remove("hidden");
+      } else {
+        sb.classList.add("-translate-x-full");
+        bd.classList.add("hidden");
+      }
+    }
+
+    function setView(view) {
+      state.view = view;
+      saveState();
+      toggleMobileSidebar(false);
+      render();
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      saveState();
+      render();
+      if (state.activeDealId) renderDealDrawer();
+    }
+
+    function switchIndustry(presetId) {
+      state.data = clonePreset(presetId);
+      state.activeDealId = null;
+      closeDealDrawer();
+      saveState();
+      render();
+      showToast(`${t("toastSwitched")} ${loc(PRESETS[presetId].name)}`);
+    }
+
+    function resetDemo() {
+      state.data = clonePreset(state.data.presetId);
+      state.search = "";
+      document.getElementById("global-search").value = "";
+      closeDealDrawer();
+      saveState();
+      render();
+      showToast(t("toastReset"));
+    }
+
+    function handleGlobalSearch(val) {
+      state.search = val.trim().toLowerCase();
+      renderMain();
+    }
+
+    // =========================================================================
+    // RENDER CHROME (SIDEBAR + HEADER)
+    // =========================================================================
+    function renderChrome() {
+      // i18n static nodes
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.getElementById("global-search").placeholder = t("searchPlaceholder");
+
+      // Brand
+      document.getElementById("brand-name").textContent = state.data.brandName;
+      document.getElementById("brand-icon").textContent = (state.data.brandName[0] || "F").toUpperCase();
+      const presetObj = PRESETS[state.data.presetId] || PRESETS.real_estate;
+      document.getElementById("brand-industry-label").textContent = loc(presetObj.name);
+      document.getElementById("header-preset-name").textContent = loc(presetObj.name);
+
+      // Industry dropdown
+      const sel = document.getElementById("sidebar-industry-select");
+      sel.innerHTML = Object.values(PRESETS).map(p =>
+        `<option value="${p.id}" ${p.id === state.data.presetId ? "selected" : ""}>${esc(loc(p.name))}</option>`
+      ).join("");
+
+      // Nav active states & counts
+      document.getElementById("nav-deals-count").textContent = state.data.deals.length;
+      document.getElementById("nav-contacts-count").textContent = state.data.contacts.length;
+      document.getElementById("nav-tasks-count").textContent = state.data.tasks.filter(x => !x.done).length;
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isActive = btn.dataset.nav === state.view;
+        btn.className = `nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+          isActive
+            ? "bg-[var(--primary)]/12 text-[var(--primary)]"
+            : "text-[var(--muted-foreground)] hover:bg-[var(--card)] hover:text-[var(--foreground)]"
+        }`;
+      });
+
+      // Lang buttons
+      const enBtn = document.getElementById("lang-en");
+      const ruBtn = document.getElementById("lang-ru");
+      enBtn.className = `px-2 py-0.5 text-xs font-medium rounded-md transition-colors ${state.lang === "en" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}`;
+      ruBtn.className = `px-2 py-0.5 text-xs font-medium rounded-md transition-colors ${state.lang === "ru" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}`;
+
+      // Page title & CTA
+      const titles = {
+        overview: t("navOverview"),
+        pipeline: t("navPipeline"),
+        contacts: t("navContacts"),
+        tasks: t("navTasks"),
+        customize: t("navCustomize")
+      };
+      document.getElementById("page-title").textContent = titles[state.view] || t("navOverview");
+
+      const cta = document.getElementById("primary-cta");
+      const ctaLabel = document.getElementById("primary-cta-label");
+      if (state.view === "contacts") {
+        ctaLabel.textContent = t("newContact");
+        cta.onclick = () => openContactModal();
+      } else {
+        ctaLabel.textContent = t("newDeal");
+        cta.onclick = () => openNewDealModal();
+      }
+    }
+
+    function render() {
+      renderChrome();
+      renderMain();
+    }
+
+    function renderMain() {
+      const container = document.getElementById("main-content");
+      if (state.view === "overview") container.innerHTML = renderOverview();
+      else if (state.view === "pipeline") container.innerHTML = renderPipeline();
+      else if (state.view === "contacts") container.innerHTML = renderContacts();
+      else if (state.view === "tasks") container.innerHTML = renderTasks();
+      else if (state.view === "customize") container.innerHTML = renderCustomize();
+    }
+
+    // =========================================================================
+    // VIEW 1: OVERVIEW DASHBOARD
+    // =========================================================================
+    function renderOverview() {
+      const totalPipeline = state.data.deals.reduce((s, d) => s + (Number(d.value) || 0), 0);
+      const wonStageIds = state.data.stages.filter(s => s.isWon).map(s => s.id);
+      const lastStageId = state.data.stages[state.data.stages.length - 1]?.id;
+      const wonDeals = state.data.deals.filter(d => wonStageIds.includes(d.stageId) || (wonStageIds.length === 0 && d.stageId === lastStageId));
+      const wonValue = wonDeals.reduce((s, d) => s + (Number(d.value) || 0), 0);
+      const openTasks = state.data.tasks.filter(x => !x.done);
+
+      // Stage breakdown
+      const maxStageVal = Math.max(1, ...state.data.stages.map(st =>
+        state.data.deals.filter(d => d.stageId === st.id).reduce((s, d) => s + (Number(d.value) || 0), 0)
+      ));
+
+      const stageBars = state.data.stages.map(st => {
+        const stDeals = state.data.deals.filter(d => d.stageId === st.id);
+        const stVal = stDeals.reduce((s, d) => s + (Number(d.value) || 0), 0);
+        const pct = Math.max(4, Math.round((stVal / maxStageVal) * 100));
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${st.color}"></span>
+                <span class="font-medium truncate">${esc(loc(st.name))}</span>
+                <span class="text-[var(--muted-foreground)]">(${stDeals.length})</span>
+              </div>
+              <span class="font-semibold tabular-nums">${formatMoney(stVal)}</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]/60">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${stVal === 0 ? 0 : pct}%; background:${st.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const taskItems = openTasks.slice(0, 5).map(tk => {
+        const deal = getDeal(tk.dealId);
+        return `
+          <div class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]/70">
+            <input type="checkbox" ${tk.done ? "checked" : ""} onchange="toggleTask('${tk.id}')" class="mt-0.5 rounded accent-[var(--primary)] cursor-pointer" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-medium">${esc(tk.title)}</div>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-[var(--muted-foreground)]">
+                <span>${esc(tk.due)}</span>
+                ${deal ? `<button onclick="openDealDrawer('${deal.id}')" class="text-[var(--primary)] hover:underline truncate max-w-[180px]">${esc(deal.title)}</button>` : ""}
+              </div>
+            </div>
+            ${priorityBadge(tk.priority)}
+          </div>
+        `;
+      }).join("") || `<div class="text-xs text-[var(--muted-foreground)] py-6 text-center">${t("noTasks")}</div>`;
+
+      const activityItems = state.data.activity.slice(0, 5).map(act => `
+        <div class="flex items-start gap-2.5 text-xs">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)] mt-1.5 shrink-0"></span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[var(--foreground)]">${esc(act.text)}</div>
+            <div class="text-[var(--muted-foreground)] mt-0.5">${esc(act.time)}</div>
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        <div class="space-y-5 max-w-7xl mx-auto">
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+              <div class="text-xs font-medium text-[var(--muted-foreground)]">${t("kpiPipeline")}</div>
+              <div class="text-2xl font-bold mt-1 tabular-nums">${formatMoney(totalPipeline)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">${state.data.deals.length} ${t("dealsCount")}</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+              <div class="text-xs font-medium text-[var(--muted-foreground)]">${t("kpiWon")}</div>
+              <div class="text-2xl font-bold mt-1 tabular-nums" style="color:var(--success)">${formatMoney(wonValue)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">${wonDeals.length} ${t("dealsCount")}</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+              <div class="text-xs font-medium text-[var(--muted-foreground)]">${t("kpiActiveDeals")}</div>
+              <div class="text-2xl font-bold mt-1 tabular-nums">${state.data.deals.length - wonDeals.length}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">${state.data.stages.length} ${state.lang === "ru" ? "этапов" : "stages"}</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+              <div class="text-xs font-medium text-[var(--muted-foreground)]">${t("kpiOpenTasks")}</div>
+              <div class="text-2xl font-bold mt-1 tabular-nums">${openTasks.length}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">${state.data.tasks.length} ${state.lang === "ru" ? "всего" : "total"}</div>
+            </div>
+          </div>
+
+          <!-- Main Panels -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Pipeline Breakdown -->
+            <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold">${t("pipelineByStage")}</h2>
+                <button onclick="setView('pipeline')" class="text-xs text-[var(--primary)] hover:underline font-medium">${t("viewAll")} →</button>
+              </div>
+              <div class="space-y-3.5">${stageBars}</div>
+            </div>
+
+            <!-- Tasks & Activity -->
+            <div class="lg:col-span-5 space-y-5">
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-sm font-semibold">${t("upcomingTasks")}</h2>
+                  <button onclick="setView('tasks')" class="text-xs text-[var(--primary)] hover:underline font-medium">${t("viewAll")} →</button>
+                </div>
+                <div class="space-y-2">${taskItems}</div>
+              </div>
+
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+                <h2 class="text-sm font-semibold">${t("recentActivity")}</h2>
+                <div class="space-y-3">${activityItems}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 2: KANBAN PIPELINE
+    // =========================================================================
+    function priorityBadge(p) {
+      const map = {
+        high: { bg: "bg-red-500/12 text-red-500", label: t("priorityHigh") },
+        medium: { bg: "bg-amber-500/12 text-amber-500", label: t("priorityMedium") },
+        low: { bg: "bg-emerald-500/12 text-emerald-500", label: t("priorityLow") }
+      };
+      const cfg = map[p] || map.medium;
+      return `<span class="text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${cfg.bg}">${cfg.label}</span>`;
+    }
+
+    function renderPipeline() {
+      const filteredDeals = state.data.deals.filter(d => {
+        if (state.pipelinePriorityFilter !== "all" && d.priority !== state.pipelinePriorityFilter) return false;
+        if (state.search) {
+          const contact = getContact(d.contactId);
+          const hay = `${d.title} ${contact?.name || ""} ${contact?.company || ""} ${Object.values(d.custom || {}).join(" ")}`.toLowerCase();
+          if (!hay.includes(state.search)) return false;
+        }
+        return true;
+      });
+
+      const cols = state.data.stages.map(st => {
+        const colDeals = filteredDeals.filter(d => d.stageId === st.id);
+        const colTotal = colDeals.reduce((s, d) => s + (Number(d.value) || 0), 0);
+
+        const cardsHtml = colDeals.map(d => {
+          const contact = getContact(d.contactId);
+          const customPills = state.data.customFields.slice(0, 2).map(cf => {
+            const val = d.custom && d.custom[cf.id];
+            if (!val) return "";
+            return `<span class="text-xs px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] truncate max-w-[120px]">${esc(val)}</span>`;
+          }).filter(Boolean).join("");
+
+          return `
+            <div draggable="true"
+              ondragstart="onDragStart(event, '${d.id}')"
+              ondragend="onDragEnd(event)"
+              onclick="openDealDrawer('${d.id}')"
+              class="deal-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 cursor-pointer hover:border-[var(--primary)]/60 transition-all shadow-sm space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-semibold text-sm leading-snug">${esc(d.title)}</div>
+                ${priorityBadge(d.priority)}
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate">
+                ${contact ? `${esc(contact.name)} · ${esc(contact.company)}` : "—"}
+              </div>
+              ${customPills ? `<div class="flex flex-wrap gap-1.5">${customPills}</div>` : ""}
+              <div class="pt-2 border-t border-[var(--border)]/60 flex items-center justify-between">
+                <span class="font-bold text-sm tabular-nums">${formatMoney(d.value)}</span>
+                <span class="w-6 h-6 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] text-xs font-semibold flex items-center justify-center">${esc(d.owner || "AK")}</span>
+              </div>
+            </div>
+          `;
+        }).join("") || `<div class="text-xs text-[var(--muted-foreground)] text-center py-6 border border-dashed border-[var(--border)] rounded-xl">${t("noDeals")}</div>`;
+
+        return `
+          <div class="kanban-col shrink-0 flex flex-col rounded-xl bg-[var(--sidebar)]/60 border border-[var(--border)] p-3"
+            ondragover="onDragOver(event)"
+            ondragleave="onDragLeave(event)"
+            ondrop="onDrop(event, '${st.id}')">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${st.color}"></span>
+                <h3 class="text-sm font-semibold truncate">${esc(loc(st.name))}</h3>
+              </div>
+              <span class="text-xs px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">${colDeals.length}</span>
+            </div>
+            <div class="text-xs font-medium text-[var(--muted-foreground)] mb-3 tabular-nums">${formatMoney(colTotal)}</div>
+            <div class="space-y-2.5 flex-1">${cardsHtml}</div>
+            <button onclick="openNewDealModal('${st.id}')" class="mt-3 w-full py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] rounded-lg border border-dashed border-[var(--border)] transition-colors">
+              + ${t("addDeal")}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-[var(--muted-foreground)]">${t("dragHint")}</p>
+            <div class="flex items-center gap-2">
+              <select onchange="state.pipelinePriorityFilter=this.value; renderMain()" class="text-xs bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)]">
+                <option value="all" ${state.pipelinePriorityFilter==="all"?"selected":""}>${t("allPriorities")}</option>
+                <option value="high" ${state.pipelinePriorityFilter==="high"?"selected":""}>${t("priorityHigh")}</option>
+                <option value="medium" ${state.pipelinePriorityFilter==="medium"?"selected":""}>${t("priorityMedium")}</option>
+                <option value="low" ${state.pipelinePriorityFilter==="low"?"selected":""}>${t("priorityLow")}</option>
+              </select>
+              <button onclick="setView('customize')" class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors font-medium">
+                ${t("editStages")}
+              </button>
+            </div>
+          </div>
+
+          <div class="flex gap-4 overflow-x-auto pb-4 items-start">
+            ${cols}
+          </div>
+        </div>
+      `;
+    }
+
+    // Drag & Drop handlers
+    let draggedDealId = null;
+    function onDragStart(e, dealId) {
+      draggedDealId = dealId;
+      e.dataTransfer.effectAllowed = "move";
+      e.currentTarget.classList.add("card-dragging");
+    }
+    function onDragEnd(e) {
+      e.currentTarget.classList.remove("card-dragging");
+      document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
+    }
+    function onDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add("drag-over");
+    }
+    function onDragLeave(e) {
+      e.currentTarget.classList.remove("drag-over");
+    }
+    function onDrop(e, targetStageId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      if (!draggedDealId) return;
+      const deal = getDeal(draggedDealId);
+      if (deal && deal.stageId !== targetStageId) {
+        deal.stageId = targetStageId;
+        const st = getStage(targetStageId);
+        logActivity(`${deal.title} → ${loc(st.name)}`);
+        saveState();
+        render();
+        showToast(`${t("toastDealMoved")} ${loc(st.name)}`);
+      }
+      draggedDealId = null;
+    }
+
+    // =========================================================================
+    // VIEW 3: CONTACTS DIRECTORY
+    // =========================================================================
+    function statusBadge(st) {
+      const map = {
+        client: { bg: "bg-emerald-500/12 text-emerald-500", label: t("statusClient") },
+        lead: { bg: "bg-blue-500/12 text-blue-500", label: t("statusLead") },
+        partner: { bg: "bg-amber-500/12 text-amber-500", label: t("statusPartner") }
+      };
+      const cfg = map[st] || map.lead;
+      return `<span class="text-xs px-2 py-0.5 rounded-full font-medium ${cfg.bg}">${cfg.label}</span>`;
+    }
+
+    function renderContacts() {
+      const list = state.data.contacts.filter(c => {
+        if (state.contactStatusFilter !== "all" && c.status !== state.contactStatusFilter) return false;
+        if (state.search) {
+          const hay = `${c.name} ${c.company} ${c.email} ${c.phone}`.toLowerCase();
+          if (!hay.includes(state.search)) return false;
+        }
+        return true;
+      });
+
+      const rows = list.map(c => {
+        const linkedVal = state.data.deals.filter(d => d.contactId === c.id).reduce((s, d) => s + (Number(d.value) || 0), 0);
+        return `
+          <tr class="border-t border-[var(--border)] hover:bg-[var(--background)]/60 transition-colors">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] font-semibold text-xs flex items-center justify-center shrink-0">${esc(initials(c.name))}</div>
+                <div class="font-medium text-sm">${esc(c.name)}</div>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-xs text-[var(--muted-foreground)]">${esc(c.company)}</td>
+            <td class="py-3 px-4 text-xs">
+              <div>${esc(c.email)}</div>
+              <div class="text-[var(--muted-foreground)]">${esc(c.phone)}</div>
+            </td>
+            <td class="py-3 px-4">${statusBadge(c.status)}</td>
+            <td class="py-3 px-4 text-sm font-semibold tabular-nums">${formatMoney(linkedVal)}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="deleteContact('${c.id}')" class="text-xs text-[var(--muted-foreground)] hover:text-red-500 px-2 py-1 rounded-md transition-colors">
+                ✕
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-4 max-w-7xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <select onchange="state.contactStatusFilter=this.value; renderMain()" class="text-xs bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)]">
+                <option value="all" ${state.contactStatusFilter==="all"?"selected":""}>${t("allStatuses")}</option>
+                <option value="lead" ${state.contactStatusFilter==="lead"?"selected":""}>${t("statusLead")}</option>
+                <option value="client" ${state.contactStatusFilter==="client"?"selected":""}>${t("statusClient")}</option>
+                <option value="partner" ${state.contactStatusFilter==="partner"?"selected":""}>${t("statusPartner")}</option>
+              </select>
+            </div>
+            <button onclick="exportContactsCsv()" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-medium transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              ${t("exportCsv")}
+            </button>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[var(--sidebar)]/60 text-xs font-medium text-[var(--muted-foreground)]">
+                    <th class="py-2.5 px-4">${t("colName")}</th>
+                    <th class="py-2.5 px-4">${t("colCompany")}</th>
+                    <th class="py-2.5 px-4">${t("colContact")}</th>
+                    <th class="py-2.5 px-4">${t("colStatus")}</th>
+                    <th class="py-2.5 px-4">${t("colValue")}</th>
+                    <th class="py-2.5 px-4 text-right">${t("colActions")}</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportContactsCsv() {
+      const headers = ["Name", "Company", "Email", "Phone", "Status"];
+      const lines = [headers.join(",")].concat(
+        state.data.contacts.map(c =>
+          [c.name, c.company, c.email, c.phone, c.status].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")
+        )
+      );
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.data.presetId}_contacts.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t("toastCsvExported"));
+    }
+
+    function deleteContact(id) {
+      state.data.contacts = state.data.contacts.filter(c => c.id !== id);
+      saveState();
+      render();
+      showToast(t("toastContactDeleted"));
+    }
+
+    // =========================================================================
+    // VIEW 4: TASKS
+    // =========================================================================
+    function renderTasks() {
+      const list = state.data.tasks.filter(tk => {
+        if (state.taskFilter === "open" && tk.done) return false;
+        if (state.taskFilter === "done" && !tk.done) return false;
+        if (state.taskFilter === "high" && tk.priority !== "high") return false;
+        if (state.search && !tk.title.toLowerCase().includes(state.search)) return false;
+        return true;
+      });
+
+      const dealOptions = state.data.deals.map(d => `<option value="${d.id}">${esc(d.title)}</option>`).join("");
+
+      const items = list.map(tk => {
+        const deal = getDeal(tk.dealId);
+        return `
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] ${tk.done ? "opacity-60" : ""}">
+            <input type="checkbox" ${tk.done ? "checked" : ""} onchange="toggleTask('${tk.id}')" class="w-4 h-4 rounded accent-[var(--primary)] cursor-pointer shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-medium ${tk.done ? "line-through text-[var(--muted-foreground)]" : ""}">${esc(tk.title)}</div>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-[var(--muted-foreground)]">
+                <span>${esc(tk.due)}</span>
+                ${deal ? `<span>·</span><button onclick="openDealDrawer('${deal.id}')" class="text-[var(--primary)] hover:underline">${esc(deal.title)}</button>` : ""}
+              </div>
+            </div>
+            ${priorityBadge(tk.priority)}
+            <button onclick="deleteTask('${tk.id}')" class="text-xs text-[var(--muted-foreground)] hover:text-red-500 p-1">✕</button>
+          </div>
+        `;
+      }).join("") || `<div class="text-xs text-[var(--muted-foreground)] text-center py-10 bg-[var(--card)] border border-[var(--border)] rounded-xl">${t("noTasks")}</div>`;
+
+      return `
+        <div class="space-y-4 max-w-4xl mx-auto">
+          <!-- Quick Add Task -->
+          <form onsubmit="addQuickTask(event)" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap gap-2 items-center">
+            <input id="quick-task-title" type="text" required placeholder="${t("addTaskPlaceholder")}" class="flex-1 min-w-[200px] text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            <select id="quick-task-deal" class="text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] max-w-[180px]">
+              <option value="">${t("linkedDeal")}: ${t("none")}</option>
+              ${dealOptions}
+            </select>
+            <select id="quick-task-priority" class="text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="medium">${t("priorityMedium")}</option>
+              <option value="high">${t("priorityHigh")}</option>
+              <option value="low">${t("priorityLow")}</option>
+            </select>
+            <button type="submit" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90">
+              + ${t("newTask")}
+            </button>
+          </form>
+
+          <!-- Filters -->
+          <div class="flex flex-wrap gap-1.5">
+            ${["all", "open", "done", "high"].map(f => {
+              const labels = { all: t("filterAll"), open: t("filterOpen"), done: t("filterDone"), high: t("priorityHigh") };
+              const active = state.taskFilter === f;
+              return `<button onclick="state.taskFilter='${f}'; renderMain()" class="px-3 py-1 rounded-lg text-xs font-medium border transition-colors ${active ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">${labels[f]}</button>`;
+            }).join("")}
+          </div>
+
+          <div class="space-y-2.5">${items}</div>
+        </div>
+      `;
+    }
+
+    function addQuickTask(e) {
+      e.preventDefault();
+      const titleEl = document.getElementById("quick-task-title");
+      const title = titleEl.value.trim();
+      if (!title) return;
+      state.data.tasks.unshift({
+        id: "t_" + Date.now(),
+        title,
+        due: state.lang === "ru" ? "Сегодня" : "Today",
+        priority: document.getElementById("quick-task-priority").value,
+        done: false,
+        dealId: document.getElementById("quick-task-deal").value || null
+      });
+      logActivity(`Task added: ${title}`);
+      saveState();
+      render();
+    }
+
+    function toggleTask(id) {
+      const tk = state.data.tasks.find(x => x.id === id);
+      if (tk) {
+        tk.done = !tk.done;
+        saveState();
+        render();
+      }
+    }
+
+    function deleteTask(id) {
+      state.data.tasks = state.data.tasks.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // VIEW 5: CUSTOMIZE CRM (ADAPT TO ANY BUSINESS)
+    // =========================================================================
+    function renderCustomize() {
+      const templateCards = Object.values(PRESETS).map(p => {
+        const isActive = p.id === state.data.presetId;
+        return `
+          <div class="bg-[var(--card)] border ${isActive ? "border-[var(--primary)] ring-1 ring-[var(--primary)]" : "border-[var(--border)]"} rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold">${esc(loc(p.name))}</h3>
+                ${isActive ? `<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] font-medium">${t("activeTemplate")}</span>` : ""}
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">${esc(loc(p.desc))}</p>
+              <div class="flex flex-wrap gap-1 mt-3">
+                ${p.stages.map(s => `<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">${esc(loc(s.name))}</span>`).join("")}
+              </div>
+            </div>
+            <button onclick="switchIndustry('${p.id}')" class="w-full py-1.5 rounded-lg text-xs font-medium transition-colors ${isActive ? "bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)]" : "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"}">
+              ${isActive ? t("activeTemplate") : t("applyTemplate")}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      const stageRows = state.data.stages.map((st, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <input type="color" value="${st.color}" onchange="updateStageColor('${st.id}', this.value)" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 shrink-0" />
+          <input type="text" value="${esc(loc(st.name))}" onchange="updateStageName('${st.id}', this.value)" class="flex-1 min-w-0 text-xs px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]" />
+          <button onclick="moveStage(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="text-xs px-1.5 py-1 rounded border border-[var(--border)] disabled:opacity-30">↑</button>
+          <button onclick="moveStage(${idx}, 1)" ${idx === state.data.stages.length - 1 ? "disabled" : ""} class="text-xs px-1.5 py-1 rounded border border-[var(--border)] disabled:opacity-30">↓</button>
+          <button onclick="removeStage('${st.id}')" ${state.data.stages.length <= 2 ? "disabled" : ""} class="text-xs px-2 py-1 rounded text-red-500 hover:bg-red-500/10 disabled:opacity-30">✕</button>
+        </div>
+      `).join("");
+
+      const fieldRows = state.data.customFields.map(cf => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="min-w-0">
+            <div class="text-xs font-medium">${esc(loc(cf.label))}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${cf.type}${cf.options ? ` (${cf.options.join(", ")})` : ""}</div>
+          </div>
+          <button onclick="removeCustomField('${cf.id}')" class="text-xs px-2 py-1 rounded text-red-500 hover:bg-red-500/10">✕</button>
+        </div>
+      `).join("");
+
+      return `
+        <div class="space-y-6 max-w-6xl mx-auto">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5">
+            <h2 class="text-base font-bold">${t("customizeTitle")}</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1 max-w-3xl">${t("customizeSubtitle")}</p>
+          </div>
+
+          <!-- 1. Industry Templates -->
+          <section class="space-y-3">
+            <h3 class="text-sm font-semibold">${t("industryTemplates")}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">${templateCards}</div>
+          </section>
+
+          <!-- 2. Branding & Currency -->
+          <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+            <h3 class="text-sm font-semibold">${t("brandSettings")}</h3>
+            <form onsubmit="saveBranding(event)" class="flex flex-wrap items-end gap-3">
+              <div class="flex-1 min-w-[200px]">
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("workspaceName")}</label>
+                <input id="cfg-brand-name" type="text" value="${esc(state.data.brandName)}" class="w-full text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+              </div>
+              <div class="w-28">
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("currencySymbol")}</label>
+                <select id="cfg-currency" class="w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  ${["$", "€", "£", "₽"].map(cur => `<option value="${cur}" ${state.data.currency === cur ? "selected" : ""}>${cur}</option>`).join("")}
+                </select>
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90">${t("saveBranding")}</button>
+            </form>
+          </section>
+
+          <!-- 3 & 4: Stages & Custom Fields -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Stages Builder -->
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+              <h3 class="text-sm font-semibold">${t("stagesBuilder")}</h3>
+              <div class="space-y-2">${stageRows}</div>
+              <form onsubmit="addStage(event)" class="flex gap-2 pt-2">
+                <input id="new-stage-name" type="text" required placeholder="${t("stageNamePlaceholder")}" class="flex-1 text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+                <button type="submit" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shrink-0">+ ${t("addStage")}</button>
+              </form>
+            </section>
+
+            <!-- Custom Fields Builder -->
+            <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+              <h3 class="text-sm font-semibold">${t("fieldsBuilder")}</h3>
+              <div class="space-y-2">${fieldRows}</div>
+              <form onsubmit="addCustomField(event)" class="space-y-2 pt-2">
+                <div class="flex gap-2">
+                  <input id="new-field-label" type="text" required placeholder="${t("fieldLabelPlaceholder")}" class="flex-1 text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+                  <select id="new-field-type" onchange="document.getElementById('new-field-options').classList.toggle('hidden', this.value !== 'select')" class="text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                    <option value="text">${t("fieldTypeText")}</option>
+                    <option value="number">${t("fieldTypeNumber")}</option>
+                    <option value="select">${t("fieldTypeSelect")}</option>
+                  </select>
+                </div>
+                <input id="new-field-options" type="text" placeholder="${t("fieldOptionsPlaceholder")}" class="hidden w-full text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+                <button type="submit" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium">+ ${t("addField")}</button>
+              </form>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveBranding(e) {
+      e.preventDefault();
+      state.data.brandName = document.getElementById("cfg-brand-name").value.trim() || "FlexCRM";
+      state.data.currency = document.getElementById("cfg-currency").value;
+      saveState();
+      render();
+      showToast(t("toastSaved"));
+    }
+
+    function updateStageName(id, val) {
+      const st = getStage(id);
+      if (!st || !val.trim()) return;
+      st.name = val.trim();
+      saveState();
+      showToast(t("toastSaved"));
+    }
+
+    function updateStageColor(id, color) {
+      const st = getStage(id);
+      if (st) { st.color = color; saveState(); }
+    }
+
+    function moveStage(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.data.stages.length) return;
+      const arr = state.data.stages;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      saveState();
+      renderMain();
+    }
+
+    function removeStage(id) {
+      if (state.data.stages.length <= 2) return;
+      const fallback = state.data.stages.find(s => s.id !== id).id;
+      state.data.deals.forEach(d => { if (d.stageId === id) d.stageId = fallback; });
+      state.data.stages = state.data.stages.filter(s => s.id !== id);
+      saveState();
+      renderMain();
+    }
+
+    function addStage(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-stage-name");
+      const name = input.value.trim();
+      if (!name) return;
+      state.data.stages.push({ id: "s_" + Date.now(), name, color: "#6366f1" });
+      saveState();
+      renderMain();
+      showToast(t("toastSaved"));
+    }
+
+    function addCustomField(e) {
+      e.preventDefault();
+      const label = document.getElementById("new-field-label").value.trim();
+      const type = document.getElementById("new-field-type").value;
+      const optsRaw = document.getElementById("new-field-options").value.trim();
+      if (!label) return;
+      const field = { id: "cf_" + Date.now(), label, type };
+      if (type === "select") {
+        field.options = optsRaw ? optsRaw.split(",").map(s => s.trim()).filter(Boolean) : ["Option A", "Option B"];
+      }
+      state.data.customFields.push(field);
+      saveState();
+      renderMain();
+      showToast(t("toastSaved"));
+    }
+
+    function removeCustomField(id) {
+      state.data.customFields = state.data.customFields.filter(f => f.id !== id);
+      saveState();
+      renderMain();
+    }
+
+    // =========================================================================
+    // DEAL DETAIL DRAWER
+    // =========================================================================
+    function openDealDrawer(dealId) {
+      state.activeDealId = dealId;
+      renderDealDrawer();
+      document.getElementById("deal-drawer-overlay").classList.remove("hidden");
+      document.getElementById("deal-drawer").classList.remove("translate-x-full");
+    }
+
+    function closeDealDrawer() {
+      state.activeDealId = null;
+      document.getElementById("deal-drawer-overlay").classList.add("hidden");
+      document.getElementById("deal-drawer").classList.add("translate-x-full");
+    }
+
+    function renderDealDrawer() {
+      const deal = getDeal(state.activeDealId);
+      if (!deal) return closeDealDrawer();
+
+      const customInputs = state.data.customFields.map(cf => {
+        const val = (deal.custom && deal.custom[cf.id]) || "";
+        if (cf.type === "select") {
+          return `
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(loc(cf.label))}</label>
+              <select data-cf="${cf.id}" class="drawer-cf w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="">—</option>
+                ${(cf.options || []).map(o => `<option value="${esc(o)}" ${val === o ? "selected" : ""}>${esc(o)}</option>`).join("")}
+              </select>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(loc(cf.label))}</label>
+            <input data-cf="${cf.id}" type="${cf.type === "number" ? "number" : "text"}" value="${esc(val)}" class="drawer-cf w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+        `;
+      }).join("");
+
+      const notesHtml = (deal.notes || []).map(n => `
+        <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs space-y-1">
+          <div>${esc(n.text)}</div>
+          <div class="text-[var(--muted-foreground)]">${esc(n.time)}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("deal-drawer-content").innerHTML = `
+        <div class="h-14 px-5 border-b border-[var(--border)] flex items-center justify-between shrink-0">
+          <h2 class="text-sm font-semibold">${t("dealDetails")}</h2>
+          <button onclick="closeDealDrawer()" class="p-1.5 rounded-lg hover:bg-[var(--card)] text-[var(--muted-foreground)]">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 space-y-4">
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("dealTitle")}</label>
+            <input id="drawer-title" type="text" value="${esc(deal.title)}" class="w-full text-sm font-semibold px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("value")} (${state.data.currency})</label>
+              <input id="drawer-value" type="number" value="${deal.value}" class="w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("priority")}</label>
+              <select id="drawer-priority" class="w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="high" ${deal.priority==="high"?"selected":""}>${t("priorityHigh")}</option>
+                <option value="medium" ${deal.priority==="medium"?"selected":""}>${t("priorityMedium")}</option>
+                <option value="low" ${deal.priority==="low"?"selected":""}>${t("priorityLow")}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("stage")}</label>
+              <select id="drawer-stage" class="w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+                ${state.data.stages.map(s => `<option value="${s.id}" ${s.id === deal.stageId ? "selected" : ""}>${esc(loc(s.name))}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("contact")}</label>
+              <select id="drawer-contact" class="w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="">—</option>
+                ${state.data.contacts.map(c => `<option value="${c.id}" ${c.id === deal.contactId ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          ${customInputs ? `
+            <div class="pt-3 border-t border-[var(--border)] space-y-3">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">${t("customFields")}</div>
+              <div class="grid grid-cols-2 gap-3">${customInputs}</div>
+            </div>
+          ` : ""}
+
+          <div class="pt-3 border-t border-[var(--border)] space-y-2.5">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">${t("notesActivity")}</div>
+            <form onsubmit="addDealNote(event)" class="flex gap-2">
+              <input id="drawer-note-input" type="text" placeholder="${t("addNotePlaceholder")}" class="flex-1 text-xs px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]" />
+              <button type="submit" class="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium">${t("postNote")}</button>
+            </form>
+            <div class="space-y-2">${notesHtml}</div>
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-[var(--border)] flex items-center justify-between gap-2 shrink-0 bg-[var(--sidebar)]/40">
+          <button onclick="deleteActiveDeal()" class="text-xs text-red-500 hover:bg-red-500/10 px-3 py-2 rounded-lg font-medium">${t("deleteDeal")}</button>
+          <button onclick="saveActiveDeal()" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90">${t("saveChanges")}</button>
+        </div>
+      `;
+    }
+
+    function saveActiveDeal() {
+      const deal = getDeal(state.activeDealId);
+      if (!deal) return;
+      deal.title = document.getElementById("drawer-title").value.trim() || deal.title;
+      deal.value = Number(document.getElementById("drawer-value").value) || 0;
+      deal.priority = document.getElementById("drawer-priority").value;
+      deal.stageId = document.getElementById("drawer-stage").value;
+      deal.contactId = document.getElementById("drawer-contact").value || null;
+      deal.custom = deal.custom || {};
+      document.querySelectorAll(".drawer-cf").forEach(el => {
+        deal.custom[el.dataset.cf] = el.value;
+      });
+      saveState();
+      render();
+      closeDealDrawer();
+      showToast(t("toastSaved"));
+    }
+
+    function addDealNote(e) {
+      e.preventDefault();
+      const deal = getDeal(state.activeDealId);
+      const input = document.getElementById("drawer-note-input");
+      const text = input.value.trim();
+      if (!deal || !text) return;
+      deal.notes = deal.notes || [];
+      deal.notes.unshift({ text, time: state.lang === "ru" ? "Только что" : "Just now" });
+      logActivity(`Note on "${deal.title}": ${text}`);
+      saveState();
+      renderDealDrawer();
+    }
+
+    function deleteActiveDeal() {
+      state.data.deals = state.data.deals.filter(d => d.id !== state.activeDealId);
+      closeDealDrawer();
+      saveState();
+      render();
+      showToast(t("toastDealDeleted"));
+    }
+
+    // =========================================================================
+    // MODALS (NEW DEAL / NEW CONTACT)
+    // =========================================================================
+    function openModal(html) {
+      document.getElementById("modal-box").innerHTML = html;
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-overlay").classList.add("hidden");
+    }
+
+    function openNewDealModal(defaultStageId) {
+      const stageId = defaultStageId || state.data.stages[0]?.id;
+      const customFieldsHtml = state.data.customFields.map(cf => {
+        if (cf.type === "select") {
+          return `
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(loc(cf.label))}</label>
+              <select data-cf="${cf.id}" class="modal-cf w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                ${(cf.options || []).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("")}
+              </select>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(loc(cf.label))}</label>
+            <input data-cf="${cf.id}" type="${cf.type === "number" ? "number" : "text"}" class="modal-cf w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+        `;
+      }).join("");
+
+      openModal(`
+        <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
+          <h3 class="text-sm font-semibold">${t("newDeal")}</h3>
+          <button onclick="closeModal()" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+        </div>
+        <form onsubmit="submitNewDeal(event)" class="p-5 space-y-3.5 overflow-y-auto">
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("dealTitle")} *</label>
+            <input id="m-deal-title" type="text" required class="w-full text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("value")} (${state.data.currency})</label>
+              <input id="m-deal-value" type="number" value="5000" class="w-full text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("priority")}</label>
+              <select id="m-deal-priority" class="w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="medium">${t("priorityMedium")}</option>
+                <option value="high">${t("priorityHigh")}</option>
+                <option value="low">${t("priorityLow")}</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("stage")}</label>
+              <select id="m-deal-stage" class="w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                ${state.data.stages.map(s => `<option value="${s.id}" ${s.id === stageId ? "selected" : ""}>${esc(loc(s.name))}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("contact")}</label>
+              <select id="m-deal-contact" class="w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="">—</option>
+                ${state.data.contacts.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          ${customFieldsHtml ? `<div class="grid grid-cols-2 gap-3 pt-2 border-t border-[var(--border)]">${customFieldsHtml}</div>` : ""}
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-medium">${t("cancel")}</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium">${t("createDeal")}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewDeal(e) {
+      e.preventDefault();
+      const title = document.getElementById("m-deal-title").value.trim();
+      if (!title) return;
+      const custom = {};
+      document.querySelectorAll(".modal-cf").forEach(el => { custom[el.dataset.cf] = el.value; });
+      state.data.deals.unshift({
+        id: "d_" + Date.now(),
+        title,
+        value: Number(document.getElementById("m-deal-value").value) || 0,
+        priority: document.getElementById("m-deal-priority").value,
+        stageId: document.getElementById("m-deal-stage").value,
+        contactId: document.getElementById("m-deal-contact").value || null,
+        owner: "AK",
+        custom,
+        notes: []
+      });
+      logActivity(`New deal created: ${title}`);
+      saveState();
+      closeModal();
+      render();
+      showToast(t("toastDealCreated"));
+    }
+
+    function openContactModal() {
+      openModal(`
+        <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
+          <h3 class="text-sm font-semibold">${t("newContact")}</h3>
+          <button onclick="closeModal()" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+        </div>
+        <form onsubmit="submitNewContact(event)" class="p-5 space-y-3.5">
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("colName")} *</label>
+            <input id="m-c-name" type="text" required class="w-full text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("companyLabel")}</label>
+              <input id="m-c-company" type="text" class="w-full text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("colStatus")}</label>
+              <select id="m-c-status" class="w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="lead">${t("statusLead")}</option>
+                <option value="client">${t("statusClient")}</option>
+                <option value="partner">${t("statusPartner")}</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("emailLabel")}</label>
+              <input id="m-c-email" type="email" class="w-full text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            </div>
+            <div>
+              <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("phoneLabel")}</label>
+              <input id="m-c-phone" type="text" class="w-full text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            </div>
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-lg border border-[var(--border)] text-xs font-medium">${t("cancel")}</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium">${t("createContact")}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewContact(e) {
+      e.preventDefault();
+      const name = document.getElementById("m-c-name").value.trim();
+      if (!name) return;
+      state.data.contacts.unshift({
+        id: "c_" + Date.now(),
+        name,
+        company: document.getElementById("m-c-company").value.trim() || "—",
+        status: document.getElementById("m-c-status").value,
+        email: document.getElementById("m-c-email").value.trim() || "—",
+        phone: document.getElementById("m-c-phone").value.trim() || "—"
+      });
+      logActivity(`New contact added: ${name}`);
+      saveState();
+      closeModal();
+      render();
+      showToast(t("toastContactCreated"));
+    }
+
+    // Boot
+    loadState();
+    render();
+  </script>
+</body>
+</html>
