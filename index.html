@@ -153,6 +153,7 @@
           <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
             <button id="lang-en" onclick="setLang('en')" class="px-2 py-0.5 text-xs font-medium rounded-md transition-colors">EN</button>
             <button id="lang-ru" onclick="setLang('ru')" class="px-2 py-0.5 text-xs font-medium rounded-md transition-colors">RU</button>
+            <button id="lang-uk" onclick="setLang('uk')" class="px-2 py-0.5 text-xs font-medium rounded-md transition-colors">UA</button>
           </div>
         </div>
         <button onclick="resetDemo()" class="w-full flex items-center justify-center gap-1.5 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] py-1.5 px-2 rounded-lg border border-[var(--border)] hover:bg-[var(--background)] transition-colors">
@@ -419,6 +420,108 @@
         toastSaved: "Изменения сохранены",
         toastReset: "Демо-данные сброшены",
         dragHint: "Перетаскивайте карточки между колонками или нажмите на сделку для редактирования."
+      },
+      uk: {
+        businessPreset: "Шаблон бізнесу",
+        navOverview: "Огляд",
+        navPipeline: "Воронка",
+        navContacts: "Контакти",
+        navTasks: "Завдання",
+        navAdaptSection: "Адаптація",
+        navCustomize: "Налаштувати CRM",
+        liveBadge: "Live",
+        themeLabel: "Тема",
+        themeLight: "Світла",
+        themeDark: "Темна",
+        language: "Мова",
+        resetDemo: "Скинути демо",
+        newDeal: "Нова угода",
+        newContact: "Новий контакт",
+        newTask: "Нове завдання",
+        searchPlaceholder: "Пошук угод, контактів...",
+        kpiPipeline: "Обсяг воронки",
+        kpiWon: "Успішно закрито",
+        kpiActiveDeals: "Активні угоди",
+        kpiOpenTasks: "Відкриті завдання",
+        pipelineByStage: "Воронка за етапами",
+        upcomingTasks: "Найближчі завдання",
+        recentActivity: "Остання активність",
+        viewAll: "Усі",
+        noTasks: "Усі завдання виконано!",
+        noDeals: "Немає угод на цьому етапі.",
+        addDeal: "Додати",
+        editStages: "Налаштувати етапи",
+        allPriorities: "Усі пріоритети",
+        priorityHigh: "Високий",
+        priorityMedium: "Середній",
+        priorityLow: "Низький",
+        dealsCount: "угод",
+        exportCsv: "Експорт CSV",
+        allStatuses: "Усі статуси",
+        statusLead: "Лід",
+        statusClient: "Клієнт",
+        statusPartner: "Партнер",
+        colName: "Ім'я",
+        colCompany: "Компанія",
+        colContact: "Контакти",
+        colStatus: "Статус",
+        colValue: "Сума угод",
+        colActions: "Дії",
+        addTaskPlaceholder: "Додати дзвінок, лист або зустріч...",
+        filterAll: "Усі",
+        filterOpen: "Відкриті",
+        filterDone: "Виконані",
+        customizeTitle: "Адаптація CRM під будь-який бізнес",
+        customizeSubtitle: "Перемикайте галузеві шаблони в один клік або налаштовуйте назву, етапи воронки та кастомні поля. Усі зміни одразу застосовуються в усій CRM.",
+        industryTemplates: "1. Галузеві шаблони",
+        activeTemplate: "Активний",
+        applyTemplate: "Обрати шаблон",
+        brandSettings: "2. Брендинг і валюта",
+        workspaceName: "Назва компанії / CRM",
+        currencySymbol: "Валюта",
+        saveBranding: "Зберегти",
+        stagesBuilder: "3. Конструктор етапів воронки",
+        addStage: "Додати етап",
+        stageNamePlaceholder: "Назва нового етапу...",
+        fieldsBuilder: "4. Кастомні поля бізнесу",
+        addField: "Додати поле",
+        fieldLabelPlaceholder: "Назва поля (напр. Район, Марка авто)...",
+        fieldTypeText: "Текст",
+        fieldTypeNumber: "Число",
+        fieldTypeSelect: "Список",
+        fieldOptionsPlaceholder: "Варіанти через кому",
+        dealDetails: "Картка угоди",
+        stage: "Етап",
+        value: "Сума",
+        contact: "Контакт",
+        priority: "Пріоритет",
+        owner: "Відповідальний",
+        customFields: "Поля під бізнес",
+        notesActivity: "Нотатки та історія",
+        addNotePlaceholder: "Напишіть підсумок дзвінка або коментар...",
+        postNote: "Додати",
+        deleteDeal: "Видалити угоду",
+        saveChanges: "Зберегти",
+        cancel: "Скасувати",
+        createDeal: "Створити угоду",
+        createContact: "Додати контакт",
+        dealTitle: "Назва угоди / заявки",
+        companyLabel: "Компанія / Організація",
+        emailLabel: "Email",
+        phoneLabel: "Телефон",
+        dueDate: "Термін",
+        linkedDeal: "Пов'язана угода",
+        none: "Немає",
+        toastSwitched: "Застосовано шаблон:",
+        toastDealCreated: "Угоду створено",
+        toastDealMoved: "Переміщено до",
+        toastDealDeleted: "Угоду видалено",
+        toastContactCreated: "Контакт додано",
+        toastContactDeleted: "Контакт видалено",
+        toastCsvExported: "Контакти експортовано у CSV",
+        toastSaved: "Зміни збережено",
+        toastReset: "Демо-дані скинуто",
+        dragHint: "Перетягуйте картки між колонками або натисніть на угоду для редагування."
       }
     };
 
@@ -430,22 +533,23 @@
         id: "real_estate",
         brandName: "Apex Realty CRM",
         currency: "$",
-        name: { en: "Real Estate Agency", ru: "Агентство недвижимости" },
+        name: { en: "Real Estate Agency", ru: "Агентство недвижимости", uk: "Агентство нерухомості" },
         desc: {
           en: "Property listings, viewings, offers, and escrow tracking.",
-          ru: "Объекты, показы, офферы и сопровождение сделок."
+          ru: "Объекты, показы, офферы и сопровождение сделок.",
+          uk: "Об'єкти, покази, офери та супровід угод."
         },
         stages: [
-          { id: "s1", name: { en: "New Inquiry", ru: "Новая заявка" }, color: "#3b82f6" },
-          { id: "s2", name: { en: "Property Viewing", ru: "Показ объекта" }, color: "#8b5cf6" },
-          { id: "s3", name: { en: "Offer Made", ru: "Оффер" }, color: "#f59e0b" },
-          { id: "s4", name: { en: "Contract & Escrow", ru: "Договор / Эскроу" }, color: "#06b6d4" },
-          { id: "s5", name: { en: "Closed Won", ru: "Сделка закрыта" }, color: "#10b981", isWon: true }
+          { id: "s1", name: { en: "New Inquiry", ru: "Новая заявка", uk: "Нова заявка" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Property Viewing", ru: "Показ объекта", uk: "Показ об'єкта" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Offer Made", ru: "Оффер", uk: "Офер" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Contract & Escrow", ru: "Договор / Эскроу", uk: "Договір / Ескроу" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Closed Won", ru: "Сделка закрыта", uk: "Угоду закрито" }, color: "#10b981", isWon: true }
         ],
         customFields: [
-          { id: "cf1", label: { en: "Property Type", ru: "Тип объекта" }, type: "select", options: ["Apartment", "Villa", "Penthouse", "Commercial"] },
-          { id: "cf2", label: { en: "District", ru: "Район" }, type: "text" },
-          { id: "cf3", label: { en: "Bedrooms", ru: "Спальни" }, type: "number" }
+          { id: "cf1", label: { en: "Property Type", ru: "Тип объекта", uk: "Тип об'єкта" }, type: "select", options: ["Apartment", "Villa", "Penthouse", "Commercial"] },
+          { id: "cf2", label: { en: "District", ru: "Район", uk: "Район" }, type: "text" },
+          { id: "cf3", label: { en: "Bedrooms", ru: "Спальни", uk: "Спальні" }, type: "number" }
         ],
         contacts: [
           { id: "c1", name: "Elena Rostova", company: "Private Buyer", email: "elena.r@example.com", phone: "+1 (305) 555-0142", status: "client" },
@@ -478,22 +582,23 @@
         id: "digital_agency",
         brandName: "Nova Studio CRM",
         currency: "$",
-        name: { en: "Digital & IT Agency", ru: "Digital / IT-агентство" },
+        name: { en: "Digital & IT Agency", ru: "Digital / IT-агентство", uk: "Digital / IT-агенція" },
         desc: {
           en: "B2B leads, discovery calls, proposals, and monthly retainers.",
-          ru: "B2B-лиды, брифы, коммерческие предложения и ретейнеры."
+          ru: "B2B-лиды, брифы, коммерческие предложения и ретейнеры.",
+          uk: "B2B-ліди, брифи, комерційні пропозиції та ретейнери."
         },
         stages: [
-          { id: "s1", name: { en: "New Lead", ru: "Новый лид" }, color: "#3b82f6" },
-          { id: "s2", name: { en: "Discovery Call", ru: "Бриф / Созвон" }, color: "#8b5cf6" },
-          { id: "s3", name: { en: "Proposal Sent", ru: "КП отправлено" }, color: "#f59e0b" },
-          { id: "s4", name: { en: "Negotiation", ru: "Переговоры" }, color: "#06b6d4" },
-          { id: "s5", name: { en: "Retainer Signed", ru: "Контракт подписан" }, color: "#10b981", isWon: true }
+          { id: "s1", name: { en: "New Lead", ru: "Новый лид", uk: "Новий лід" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Discovery Call", ru: "Бриф / Созвон", uk: "Бриф / Дзвінок" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Proposal Sent", ru: "КП отправлено", uk: "КП надіслано" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Negotiation", ru: "Переговоры", uk: "Переговори" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Retainer Signed", ru: "Контракт подписан", uk: "Контракт підписано" }, color: "#10b981", isWon: true }
         ],
         customFields: [
-          { id: "cf1", label: { en: "Service Package", ru: "Услуга" }, type: "select", options: ["Web App / SaaS", "UI/UX Redesign", "SEO & Ads", "AI Automation"] },
-          { id: "cf2", label: { en: "Lead Source", ru: "Источник" }, type: "select", options: ["Fiverr", "LinkedIn", "Referral", "Website"] },
-          { id: "cf3", label: { en: "Est. Weeks", ru: "Срок (нед.)" }, type: "number" }
+          { id: "cf1", label: { en: "Service Package", ru: "Услуга", uk: "Послуга" }, type: "select", options: ["Web App / SaaS", "UI/UX Redesign", "SEO & Ads", "AI Automation"] },
+          { id: "cf2", label: { en: "Lead Source", ru: "Источник", uk: "Джерело" }, type: "select", options: ["Fiverr", "LinkedIn", "Referral", "Website"] },
+          { id: "cf3", label: { en: "Est. Weeks", ru: "Срок (нед.)", uk: "Термін (тиж.)" }, type: "number" }
         ],
         contacts: [
           { id: "c1", name: "Alexei Volkov", company: "FinPulse SaaS", email: "alexei@finpulse.io", phone: "+44 20 7946 0921", status: "client" },
@@ -523,22 +628,23 @@
         id: "medical_clinic",
         brandName: "Lumia Clinic CRM",
         currency: "$",
-        name: { en: "Dental / Medical Clinic", ru: "Клиника / Стоматология" },
+        name: { en: "Dental / Medical Clinic", ru: "Клиника / Стоматология", uk: "Клініка / Стоматологія" },
         desc: {
           en: "Patient intake, consultations, treatment plans, and follow-ups.",
-          ru: "Запись пациентов, консультации, планы лечения и визиты."
+          ru: "Запись пациентов, консультации, планы лечения и визиты.",
+          uk: "Запис пацієнтів, консультації, плани лікування та візити."
         },
         stages: [
-          { id: "s1", name: { en: "New Patient", ru: "Новый пациент" }, color: "#3b82f6" },
-          { id: "s2", name: { en: "Consultation", ru: "Консультация" }, color: "#8b5cf6" },
-          { id: "s3", name: { en: "Treatment Plan", ru: "План лечения" }, color: "#f59e0b" },
-          { id: "s4", name: { en: "Scheduled", ru: "Записан" }, color: "#06b6d4" },
-          { id: "s5", name: { en: "Completed", ru: "Завершено" }, color: "#10b981", isWon: true }
+          { id: "s1", name: { en: "New Patient", ru: "Новый пациент", uk: "Новий пацієнт" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Consultation", ru: "Консультация", uk: "Консультація" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Treatment Plan", ru: "План лечения", uk: "План лікування" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Scheduled", ru: "Записан", uk: "Записано" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Completed", ru: "Завершено", uk: "Завершено" }, color: "#10b981", isWon: true }
         ],
         customFields: [
-          { id: "cf1", label: { en: "Treatment", ru: "Процедура" }, type: "select", options: ["Aligners", "Implant", "Whitening", "Checkup"] },
-          { id: "cf2", label: { en: "Doctor", ru: "Врач" }, type: "text" },
-          { id: "cf3", label: { en: "Insurance", ru: "Страховка" }, type: "select", options: ["PPO Covered", "Self-Pay", "Installments"] }
+          { id: "cf1", label: { en: "Treatment", ru: "Процедура", uk: "Процедура" }, type: "select", options: ["Aligners", "Implant", "Whitening", "Checkup"] },
+          { id: "cf2", label: { en: "Doctor", ru: "Врач", uk: "Лікар" }, type: "text" },
+          { id: "cf3", label: { en: "Insurance", ru: "Страховка", uk: "Страхування" }, type: "select", options: ["PPO Covered", "Self-Pay", "Installments"] }
         ],
         contacts: [
           { id: "c1", name: "Olivia Bennett", company: "Self-Pay", email: "olivia.b@example.com", phone: "+1 (212) 555-0134", status: "client" },
@@ -568,22 +674,23 @@
         id: "auto_studio",
         brandName: "Torque Studio CRM",
         currency: "$",
-        name: { en: "Auto Detailing & Service", ru: "Автосервис / Детейлинг" },
+        name: { en: "Auto Detailing & Service", ru: "Автосервис / Детейлинг", uk: "Автосервіс / Детейлінг" },
         desc: {
           en: "Vehicle intake, service estimates, bay status, and pickup alerts.",
-          ru: "Приёмка авто, сметы, статус в боксе и выдача клиенту."
+          ru: "Приёмка авто, сметы, статус в боксе и выдача клиенту.",
+          uk: "Приймання авто, кошториси, статус у боксі та видача клієнту."
         },
         stages: [
-          { id: "s1", name: { en: "Request", ru: "Заявка" }, color: "#3b82f6" },
-          { id: "s2", name: { en: "Estimate Sent", ru: "Смета" }, color: "#8b5cf6" },
-          { id: "s3", name: { en: "In Bay", ru: "В работе" }, color: "#f59e0b" },
-          { id: "s4", name: { en: "Quality Check", ru: "Контроль" }, color: "#06b6d4" },
-          { id: "s5", name: { en: "Delivered", ru: "Выдан" }, color: "#10b981", isWon: true }
+          { id: "s1", name: { en: "Request", ru: "Заявка", uk: "Заявка" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Estimate Sent", ru: "Смета", uk: "Кошторис" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "In Bay", ru: "В работе", uk: "У роботі" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Quality Check", ru: "Контроль", uk: "Контроль якості" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Delivered", ru: "Выдан", uk: "Видано" }, color: "#10b981", isWon: true }
         ],
         customFields: [
-          { id: "cf1", label: { en: "Vehicle", ru: "Автомобиль" }, type: "text" },
-          { id: "cf2", label: { en: "Service", ru: "Услуга" }, type: "select", options: ["Full PPF Wrap", "Ceramic Coating", "Stage 1 Tune", "Maintenance"] },
-          { id: "cf3", label: { en: "Est. Hours", ru: "Нормо-часы" }, type: "number" }
+          { id: "cf1", label: { en: "Vehicle", ru: "Автомобиль", uk: "Автомобіль" }, type: "text" },
+          { id: "cf2", label: { en: "Service", ru: "Услуга", uk: "Послуга" }, type: "select", options: ["Full PPF Wrap", "Ceramic Coating", "Stage 1 Tune", "Maintenance"] },
+          { id: "cf3", label: { en: "Est. Hours", ru: "Нормо-часы", uk: "Нормо-години" }, type: "number" }
         ],
         contacts: [
           { id: "c1", name: "Daniel Harper", company: "Private Owner", email: "dharper@example.com", phone: "+1 (310) 555-0191", status: "client" },
@@ -609,22 +716,23 @@
         id: "ecommerce",
         brandName: "CartFlow CRM",
         currency: "$",
-        name: { en: "E-commerce & Wholesale", ru: "E-commerce / Опт" },
+        name: { en: "E-commerce & Wholesale", ru: "E-commerce / Опт", uk: "E-commerce / Гуртова торгівля" },
         desc: {
           en: "B2B wholesale orders, quotes, invoicing, and fulfillment tracking.",
-          ru: "Заказы интернет-магазина, оптовые КП, оплаты и отгрузки."
+          ru: "Заказы интернет-магазина, оптовые КП, оплаты и отгрузки.",
+          uk: "Замовлення інтернет-магазину, гуртові КП, оплати та відвантаження."
         },
         stages: [
-          { id: "s1", name: { en: "New Order / RFQ", ru: "Новый заказ / Запрос" }, color: "#3b82f6" },
-          { id: "s2", name: { en: "Quote Sent", ru: "Счёт / КП" }, color: "#8b5cf6" },
-          { id: "s3", name: { en: "Payment Pending", ru: "Ожидает оплаты" }, color: "#f59e0b" },
-          { id: "s4", name: { en: "Fulfillment", ru: "Сборка / Отгрузка" }, color: "#06b6d4" },
-          { id: "s5", name: { en: "Delivered", ru: "Доставлено" }, color: "#10b981", isWon: true }
+          { id: "s1", name: { en: "New Order / RFQ", ru: "Новый заказ / Запрос", uk: "Нове замовлення / Запит" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Quote Sent", ru: "Счёт / КП", uk: "Рахунок / КП" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Payment Pending", ru: "Ожидает оплаты", uk: "Очікує оплати" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Fulfillment", ru: "Сборка / Отгрузка", uk: "Збірка / Відвантаження" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Delivered", ru: "Доставлено", uk: "Доставлено" }, color: "#10b981", isWon: true }
         ],
         customFields: [
-          { id: "cf1", label: { en: "Sales Channel", ru: "Канал продаж" }, type: "select", options: ["Shopify", "Wholesale B2B", "Amazon", "Instagram"] },
-          { id: "cf2", label: { en: "Shipping", ru: "Доставка" }, type: "select", options: ["Express Air", "Standard Ground", "Pallet Freight"] },
-          { id: "cf3", label: { en: "Units / SKUs", ru: "Кол-во единиц" }, type: "number" }
+          { id: "cf1", label: { en: "Sales Channel", ru: "Канал продаж", uk: "Канал продажів" }, type: "select", options: ["Shopify", "Wholesale B2B", "Amazon", "Instagram"] },
+          { id: "cf2", label: { en: "Shipping", ru: "Доставка", uk: "Доставка" }, type: "select", options: ["Express Air", "Standard Ground", "Pallet Freight"] },
+          { id: "cf3", label: { en: "Units / SKUs", ru: "Кол-во единиц", uk: "Кіл-сть одиниць" }, type: "number" }
         ],
         contacts: [
           { id: "c1", name: "Rachel Green", company: "Urban Home Retail", email: "rachel@urbanhome.co", phone: "+1 (646) 555-0145", status: "client" },
@@ -654,22 +762,23 @@
         id: "logistics",
         brandName: "RouteSync CRM",
         currency: "$",
-        name: { en: "Logistics & Freight", ru: "Логистика и грузоперевозки" },
+        name: { en: "Logistics & Freight", ru: "Логистика и грузоперевозки", uk: "Логістика та вантажоперевезення" },
         desc: {
           en: "Freight RFQs, carrier quotes, dispatch bookings, and transit status.",
-          ru: "Заявки на перевозку, расчёт ставок, букинг и контроль в пути."
+          ru: "Заявки на перевозку, расчёт ставок, букинг и контроль в пути.",
+          uk: "Заявки на перевезення, розрахунок ставок, букінг та контроль у дорозі."
         },
         stages: [
-          { id: "s1", name: { en: "RFQ Received", ru: "Запрос ставки" }, color: "#3b82f6" },
-          { id: "s2", name: { en: "Rate Quoted", ru: "Ставка отправлена" }, color: "#8b5cf6" },
-          { id: "s3", name: { en: "Booked", ru: "Забронировано" }, color: "#f59e0b" },
-          { id: "s4", name: { en: "In Transit", ru: "В пути" }, color: "#06b6d4" },
-          { id: "s5", name: { en: "Delivered (POD)", ru: "Доставлено (POD)" }, color: "#10b981", isWon: true }
+          { id: "s1", name: { en: "RFQ Received", ru: "Запрос ставки", uk: "Запит ставки" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Rate Quoted", ru: "Ставка отправлена", uk: "Ставку надіслано" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Booked", ru: "Забронировано", uk: "Заброньовано" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "In Transit", ru: "В пути", uk: "У дорозі" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Delivered (POD)", ru: "Доставлено (POD)", uk: "Доставлено (POD)" }, color: "#10b981", isWon: true }
         ],
         customFields: [
-          { id: "cf1", label: { en: "Freight Mode", ru: "Тип перевозки" }, type: "select", options: ["Sea 40ft HC", "Air Freight", "FTL Truck", "LTL"] },
-          { id: "cf2", label: { en: "Route", ru: "Маршрут" }, type: "text" },
-          { id: "cf3", label: { en: "Weight (kg)", ru: "Вес (кг)" }, type: "number" }
+          { id: "cf1", label: { en: "Freight Mode", ru: "Тип перевозки", uk: "Тип перевезення" }, type: "select", options: ["Sea 40ft HC", "Air Freight", "FTL Truck", "LTL"] },
+          { id: "cf2", label: { en: "Route", ru: "Маршрут", uk: "Маршрут" }, type: "text" },
+          { id: "cf3", label: { en: "Weight (kg)", ru: "Вес (кг)", uk: "Вага (кг)" }, type: "number" }
         ],
         contacts: [
           { id: "c1", name: "Lukas Weber", company: "RheinTech Mfg.", email: "l.weber@rheintech.de", phone: "+49 40 5550 184", status: "client" },
@@ -699,22 +808,23 @@
         id: "online_school",
         brandName: "LearnPeak CRM",
         currency: "$",
-        name: { en: "Online School / EdTech", ru: "Онлайн-школа / EdTech" },
+        name: { en: "Online School / EdTech", ru: "Онлайн-школа / EdTech", uk: "Онлайн-школа / EdTech" },
         desc: {
           en: "Webinar leads, trial lessons, course offers, and student enrollment.",
-          ru: "Лиды с вебинаров, пробные уроки, рассрочки и зачисление."
+          ru: "Лиды с вебинаров, пробные уроки, рассрочки и зачисление.",
+          uk: "Ліди з вебінарів, пробні уроки, розстрочки та зарахування."
         },
         stages: [
-          { id: "s1", name: { en: "Webinar / Lead", ru: "Заявка / Вебинар" }, color: "#3b82f6" },
-          { id: "s2", name: { en: "Trial Lesson", ru: "Пробный урок" }, color: "#8b5cf6" },
-          { id: "s3", name: { en: "Offer Sent", ru: "Оффер отправлен" }, color: "#f59e0b" },
-          { id: "s4", name: { en: "Payment Plan", ru: "Рассрочка / Оплата" }, color: "#06b6d4" },
-          { id: "s5", name: { en: "Enrolled", ru: "Зачислен" }, color: "#10b981", isWon: true }
+          { id: "s1", name: { en: "Webinar / Lead", ru: "Заявка / Вебинар", uk: "Заявка / Вебінар" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Trial Lesson", ru: "Пробный урок", uk: "Пробний урок" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Offer Sent", ru: "Оффер отправлен", uk: "Офер надіслано" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "Payment Plan", ru: "Рассрочка / Оплата", uk: "Розстрочка / Оплата" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Enrolled", ru: "Зачислен", uk: "Зараховано" }, color: "#10b981", isWon: true }
         ],
         customFields: [
-          { id: "cf1", label: { en: "Course Track", ru: "Направление" }, type: "select", options: ["Full-Stack Dev", "UI/UX Design", "Data & AI", "Business English"] },
-          { id: "cf2", label: { en: "Format", ru: "Формат" }, type: "select", options: ["Live Cohort", "1-on-1 Mentor", "Self-Paced"] },
-          { id: "cf3", label: { en: "Source", ru: "Источник" }, type: "select", options: ["Instagram", "YouTube", "Webinar", "Referral"] }
+          { id: "cf1", label: { en: "Course Track", ru: "Направление", uk: "Напрямок" }, type: "select", options: ["Full-Stack Dev", "UI/UX Design", "Data & AI", "Business English"] },
+          { id: "cf2", label: { en: "Format", ru: "Формат", uk: "Формат" }, type: "select", options: ["Live Cohort", "1-on-1 Mentor", "Self-Paced"] },
+          { id: "cf3", label: { en: "Source", ru: "Источник", uk: "Джерело" }, type: "select", options: ["Instagram", "YouTube", "Webinar", "Referral"] }
         ],
         contacts: [
           { id: "c1", name: "Anna Smirnova", company: "Individual Student", email: "anna.s@example.com", phone: "+48 22 555 0141", status: "client" },
@@ -744,22 +854,23 @@
         id: "construction",
         brandName: "BuildTrack CRM",
         currency: "$",
-        name: { en: "Construction & Renovation", ru: "Строительство и ремонт" },
+        name: { en: "Construction & Renovation", ru: "Строительство и ремонт", uk: "Будівництво та ремонт" },
         desc: {
           en: "Site visits, project estimates, contracts, and build milestones.",
-          ru: "Выезд на замер, сметы, договоры и контроль этапов работ."
+          ru: "Выезд на замер, сметы, договоры и контроль этапов работ.",
+          uk: "Виїзд на замір, кошториси, договори та контроль етапів робіт."
         },
         stages: [
-          { id: "s1", name: { en: "New Inquiry", ru: "Заявка" }, color: "#3b82f6" },
-          { id: "s2", name: { en: "Site Measure", ru: "Выезд / Замер" }, color: "#8b5cf6" },
-          { id: "s3", name: { en: "Estimate Sent", ru: "Смета" }, color: "#f59e0b" },
-          { id: "s4", name: { en: "In Construction", ru: "В работе" }, color: "#06b6d4" },
-          { id: "s5", name: { en: "Handover", ru: "Сдача объекта" }, color: "#10b981", isWon: true }
+          { id: "s1", name: { en: "New Inquiry", ru: "Заявка", uk: "Заявка" }, color: "#3b82f6" },
+          { id: "s2", name: { en: "Site Measure", ru: "Выезд / Замер", uk: "Виїзд / Замір" }, color: "#8b5cf6" },
+          { id: "s3", name: { en: "Estimate Sent", ru: "Смета", uk: "Кошторис" }, color: "#f59e0b" },
+          { id: "s4", name: { en: "In Construction", ru: "В работе", uk: "У роботі" }, color: "#06b6d4" },
+          { id: "s5", name: { en: "Handover", ru: "Сдача объекта", uk: "Здача об'єкта" }, color: "#10b981", isWon: true }
         ],
         customFields: [
-          { id: "cf1", label: { en: "Project Type", ru: "Тип работ" }, type: "select", options: ["Full Remodel", "Kitchen & Bath", "Commercial Fit-Out", "Custom Home"] },
-          { id: "cf2", label: { en: "Area (m²)", ru: "Площадь (м²)" }, type: "number" },
-          { id: "cf3", label: { en: "Foreman", ru: "Прораб" }, type: "text" }
+          { id: "cf1", label: { en: "Project Type", ru: "Тип работ", uk: "Тип робіт" }, type: "select", options: ["Full Remodel", "Kitchen & Bath", "Commercial Fit-Out", "Custom Home"] },
+          { id: "cf2", label: { en: "Area (m²)", ru: "Площадь (м²)", uk: "Площа (м²)" }, type: "number" },
+          { id: "cf3", label: { en: "Foreman", ru: "Прораб", uk: "Виконроб" }, type: "text" }
         ],
         contacts: [
           { id: "c1", name: "Robert Hayes", company: "Hayes Residence", email: "rhayes@example.com", phone: "+1 (512) 555-0164", status: "client" },
@@ -790,56 +901,56 @@
         accentLight: "#059669",
         accentDark: "#10b981",
         radius: "12px",
-        styleTag: { en: "Architectural · Emerald", ru: "Архитектурный · Изумруд" },
+        styleTag: { en: "Architectural · Emerald", ru: "Архитектурный · Изумруд", uk: "Архітектурний · Смарагд" },
         icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>`
       },
       digital_agency: {
         accentLight: "#4f46e5",
         accentDark: "#38bdf8",
         radius: "14px",
-        styleTag: { en: "Modern Studio · Indigo", ru: "Студийный · Индиго" },
+        styleTag: { en: "Modern Studio · Indigo", ru: "Студийный · Индиго", uk: "Студійний · Індиго" },
         icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>`
       },
       medical_clinic: {
         accentLight: "#0d9488",
         accentDark: "#14b8a6",
         radius: "16px",
-        styleTag: { en: "Soft Clinical · Teal", ru: "Мягкий клинический · Бирюза" },
+        styleTag: { en: "Soft Clinical · Teal", ru: "Мягкий клинический · Бирюза", uk: "М'який клінічний · Бірюза" },
         icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>`
       },
       auto_studio: {
         accentLight: "#dc2626",
         accentDark: "#ef4444",
         radius: "6px",
-        styleTag: { en: "Sporty Sharp · Crimson", ru: "Спортивный чёткий · Кармин" },
+        styleTag: { en: "Sporty Sharp · Crimson", ru: "Спортивный чёткий · Кармин", uk: "Спортивний чіткий · Кармін" },
         icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1.5-3h5L16 11M7 17v2m10-2v2"/></svg>`
       },
       ecommerce: {
         accentLight: "#ea580c",
         accentDark: "#f97316",
         radius: "12px",
-        styleTag: { en: "Retail Energy · Tangerine", ru: "Ритейл · Оранжевый" },
+        styleTag: { en: "Retail Energy · Tangerine", ru: "Ритейл · Оранжевый", uk: "Ритейл · Помаранчевий" },
         icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7zM9 7V5a3 3 0 016 0v2"/></svg>`
       },
       logistics: {
         accentLight: "#0284c7",
         accentDark: "#38bdf8",
         radius: "6px",
-        styleTag: { en: "Industrial Grid · Cobalt", ru: "Индустриальный · Кобальт" },
+        styleTag: { en: "Industrial Grid · Cobalt", ru: "Индустриальный · Кобальт", uk: "Індустріальний · Кобальт" },
         icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v9H3V7zm11 3h4l3 3v3h-7v-6zM7 19a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4z"/></svg>`
       },
       online_school: {
         accentLight: "#2563eb",
         accentDark: "#60a5fa",
         radius: "16px",
-        styleTag: { en: "EdTech Friendly · Royal Blue", ru: "Образовательный · Синий" },
+        styleTag: { en: "EdTech Friendly · Royal Blue", ru: "Образовательный · Синий", uk: "Освітній · Синій" },
         icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5zm0 10l-7-3.5V15c0 2 3.1 4 7 4s7-2 7-4V9.5L12 13z"/></svg>`
       },
       construction: {
         accentLight: "#d97706",
         accentDark: "#f59e0b",
         radius: "4px",
-        styleTag: { en: "Blueprint Bold · Amber", ru: "Строительный · Янтарь" },
+        styleTag: { en: "Blueprint Bold · Amber", ru: "Строительный · Янтарь", uk: "Будівельний · Бурштин" },
         icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 18h16M5 18v-2a7 7 0 0114 0v2M12 4v5"/></svg>`
       }
     };
@@ -929,6 +1040,9 @@
       if (val && typeof val === "object") return val[state.lang] || val.en || "";
       return "";
     }
+    function tr(en, ru, uk) {
+      return state.lang === "uk" ? uk : (state.lang === "ru" ? ru : en);
+    }
 
     function esc(str) {
       return String(str ?? "")
@@ -974,7 +1088,7 @@
     }
 
     function logActivity(text) {
-      state.data.activity.unshift({ text, time: state.lang === "ru" ? "Только что" : "Just now" });
+      state.data.activity.unshift({ text, time: tr("Just now", "Только что", "Щойно") });
       if (state.data.activity.length > 12) state.data.activity.pop();
     }
 
@@ -1087,8 +1201,10 @@
       // Lang buttons
       const enBtn = document.getElementById("lang-en");
       const ruBtn = document.getElementById("lang-ru");
+      const ukBtn = document.getElementById("lang-uk");
       enBtn.className = `px-2 py-0.5 text-xs font-medium rounded-md transition-colors ${state.lang === "en" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}`;
       ruBtn.className = `px-2 py-0.5 text-xs font-medium rounded-md transition-colors ${state.lang === "ru" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}`;
+      ukBtn.className = `px-2 py-0.5 text-xs font-medium rounded-md transition-colors ${state.lang === "uk" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}`;
 
       // Page title & CTA
       const titles = {
@@ -1131,7 +1247,7 @@
     function groupDealsByCustomField(cfId) {
       const map = {};
       state.data.deals.forEach(d => {
-        const key = (d.custom && d.custom[cfId]) || (state.lang === "ru" ? "Другое" : "Other");
+        const key = (d.custom && d.custom[cfId]) || (tr("Other", "Другое", "Інше"));
         if (!map[key]) map[key] = { label: key, count: 0, value: 0 };
         map[key].count += 1;
         map[key].value += Number(d.value) || 0;
@@ -1171,14 +1287,14 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Портфель по типам объектов" : "Property Portfolio Mix"}</h3>
-                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${byType.length} ${ru ? "категорий" : "types"}</span>
+                <h3 class="text-sm font-semibold">${tr("Property Portfolio Mix", "Портфель по типам объектов", "Портфель за типами об'єктів")}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${byType.length} ${tr("types", "категорий", "категорій")}</span>
               </div>
               <div class="space-y-3">${renderMiniBarList(byType, "")}</div>
             </div>
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Прогноз комиссии (3%) и показы" : "Commission Forecast (3%) & Viewings"}</h3>
+                <h3 class="text-sm font-semibold">${tr("Commission Forecast (3%) & Viewings", "Прогноз комиссии (3%) и показы", "Прогноз комісії (3%) та покази")}</h3>
                 <span class="text-sm font-bold tabular-nums text-[var(--primary)]">${formatMoney(estComm)}</span>
               </div>
               <div class="space-y-2">
@@ -1190,7 +1306,7 @@
                     </div>
                     <span class="text-xs font-semibold tabular-nums shrink-0">${formatMoney(d.value)}</span>
                   </div>
-                `).join("") || `<div class="text-xs text-[var(--muted-foreground)]">${ru ? "Нет активных показов" : "No active viewings"}</div>`}
+                `).join("") || `<div class="text-xs text-[var(--muted-foreground)]">${tr("No active viewings", "Нет активных показов", "Немає активних показів")}</div>`}
               </div>
             </div>
           </div>
@@ -1205,15 +1321,15 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Выручка по источникам лидов" : "Lead Source ROI"}</h3>
-                <span class="text-xs text-[var(--muted-foreground)]">${ru ? "Каналы привлечения" : "Acquisition"}</span>
+                <h3 class="text-sm font-semibold">${tr("Lead Source ROI", "Выручка по источникам лидов", "Виручка за джерелами лідів")}</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">${tr("Acquisition", "Каналы привлечения", "Канали залучення")}</span>
               </div>
               <div class="space-y-3">${renderMiniBarList(bySource, "")}</div>
             </div>
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Загрузка команды (спринты)" : "Team Delivery Capacity"}</h3>
-                <span class="text-xs font-semibold tabular-nums text-[var(--primary)]">${totalWeeks} / 24 ${ru ? "нед." : "wks"} (${capPct}%)</span>
+                <h3 class="text-sm font-semibold">${tr("Team Delivery Capacity", "Загрузка команды (спринты)", "Завантаження команди (спринти)")}</h3>
+                <span class="text-xs font-semibold tabular-nums text-[var(--primary)]">${totalWeeks} / 24 ${tr("wks", "нед.", "тиж.")} (${capPct}%)</span>
               </div>
               <div class="h-3 w-full rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
                 <div class="h-full rounded-full bg-[var(--primary)] transition-all" style="width:${capPct}%"></div>
@@ -1222,7 +1338,7 @@
                 ${deals.slice(0, 4).map(d => `
                   <div onclick="openDealDrawer('${d.id}')" class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 cursor-pointer hover:border-[var(--primary)]/50">
                     <div class="text-xs font-medium truncate">${esc(d.title)}</div>
-                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(d.custom?.cf1 || "—")} · ${esc(d.custom?.cf3 || "0")} ${ru ? "нед." : "wks"}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(d.custom?.cf1 || "—")} · ${esc(d.custom?.cf3 || "0")} ${tr("wks", "нед.", "тиж.")}</div>
                   </div>
                 `).join("")}
               </div>
@@ -1237,8 +1353,8 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Расписание врачей на сегодня" : "Today's Chair Schedule"}</h3>
-                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${deals.length} ${ru ? "визитов" : "visits"}</span>
+                <h3 class="text-sm font-semibold">${tr("Today's Chair Schedule", "Расписание врачей на сегодня", "Розклад лікарів на сьогодні")}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${deals.length} ${tr("visits", "визитов", "візитів")}</span>
               </div>
               <div class="space-y-2">
                 ${deals.map((d, idx) => {
@@ -1259,8 +1375,8 @@
             </div>
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Оплата: страховка vs самооплата" : "Insurance vs Self-Pay Split"}</h3>
-                <span class="text-xs text-[var(--muted-foreground)]">${ru ? "Структура выручки" : "Billing Mix"}</span>
+                <h3 class="text-sm font-semibold">${tr("Insurance vs Self-Pay Split", "Оплата: страховка vs самооплата", "Оплата: страхування vs самооплата")}</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">${tr("Billing Mix", "Структура выручки", "Структура виручки")}</span>
               </div>
               <div class="space-y-3">${renderMiniBarList(byIns, "")}</div>
             </div>
@@ -1275,14 +1391,14 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Статус боксов автосервиса" : "Live Service Bay Occupancy"}</h3>
-                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${deals.length}/4 ${ru ? "боксов" : "bays"}</span>
+                <h3 class="text-sm font-semibold">${tr("Live Service Bay Occupancy", "Статус боксов автосервиса", "Статус боксів автосервісу")}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${deals.length}/4 ${tr("bays", "боксов", "боксів")}</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 ${deals.slice(0, 3).map((d, i) => `
                   <div onclick="openDealDrawer('${d.id}')" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] cursor-pointer hover:border-[var(--primary)] transition-colors space-y-1.5">
                     <div class="flex items-center justify-between">
-                      <span class="text-xs font-bold text-[var(--primary)]">${ru ? "Бокс" : "Bay"} #${i + 1}</span>
+                      <span class="text-xs font-bold text-[var(--primary)]">${tr("Bay", "Бокс", "Бокс")} #${i + 1}</span>
                       <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${esc(d.custom?.cf3 || "0")}h</span>
                     </div>
                     <div class="text-xs font-semibold truncate">${esc(d.custom?.cf1 || d.title)}</div>
@@ -1292,14 +1408,14 @@
               </div>
             </div>
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
-              <h3 class="text-sm font-semibold">${ru ? "Загрузка по нормо-часам и средний чек" : "Workshop Hours & Avg Ticket"}</h3>
+              <h3 class="text-sm font-semibold">${tr("Workshop Hours & Avg Ticket", "Загрузка по нормо-часам и средний чек", "Завантаження за нормо-годинами та середній чек")}</h3>
               <div class="grid grid-cols-2 gap-3">
                 <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                  <div class="text-xs text-[var(--muted-foreground)]">${ru ? "Всего нормо-часов" : "Booked Labor Hours"}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">${tr("Booked Labor Hours", "Всего нормо-часов", "Усього нормо-годин")}</div>
                   <div class="text-xl font-bold mt-1 tabular-nums text-[var(--primary)]">${totalHours} h</div>
                 </div>
                 <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-                  <div class="text-xs text-[var(--muted-foreground)]">${ru ? "Средний чек" : "Avg. Job Ticket"}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">${tr("Avg. Job Ticket", "Средний чек", "Середній чек")}</div>
                   <div class="text-xl font-bold mt-1 tabular-nums">${formatMoney(avgTicket)}</div>
                 </div>
               </div>
@@ -1316,15 +1432,15 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Продажи по каналам" : "Revenue by Sales Channel"}</h3>
-                <span class="text-xs font-semibold text-[var(--primary)] tabular-nums">${totalUnits.toLocaleString()} ${ru ? "ед." : "units"}</span>
+                <h3 class="text-sm font-semibold">${tr("Revenue by Sales Channel", "Продажи по каналам", "Продажі за каналами")}</h3>
+                <span class="text-xs font-semibold text-[var(--primary)] tabular-nums">${totalUnits.toLocaleString()} ${tr("units", "ед.", "од.")}</span>
               </div>
               <div class="space-y-3">${renderMiniBarList(byChannel, "")}</div>
             </div>
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Очередь отгрузки и логистика" : "Fulfillment & Shipping Queue"}</h3>
-                <span class="text-xs text-[var(--muted-foreground)]">${ru ? "По типу доставки" : "By Carrier"}</span>
+                <h3 class="text-sm font-semibold">${tr("Fulfillment & Shipping Queue", "Очередь отгрузки и логистика", "Черга відвантаження та логістика")}</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">${tr("By Carrier", "По типу доставки", "За типом доставки")}</span>
               </div>
               <div class="space-y-3">${renderMiniBarList(byShip, "")}</div>
             </div>
@@ -1339,13 +1455,13 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Фрахт по видам транспорта" : "Freight Volume by Mode"}</h3>
+                <h3 class="text-sm font-semibold">${tr("Freight Volume by Mode", "Фрахт по видам транспорта", "Фрахт за видами транспорту")}</h3>
                 <span class="text-xs font-semibold text-[var(--primary)] tabular-nums">${(totalKg / 1000).toFixed(1)} t</span>
               </div>
               <div class="space-y-3">${renderMiniBarList(byMode, "")}</div>
             </div>
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
-              <h3 class="text-sm font-semibold">${ru ? "Активные маршруты (трекинг)" : "Live Corridor Tracker"}</h3>
+              <h3 class="text-sm font-semibold">${tr("Live Corridor Tracker", "Активные маршруты (трекинг)", "Активні маршрути (трекінг)")}</h3>
               <div class="space-y-2">
                 ${deals.map(d => {
                   const st = getStage(d.stageId);
@@ -1372,15 +1488,15 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Спрос по направлениям курсов" : "Enrollment by Course Track"}</h3>
-                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${byTrack.length} ${ru ? "курса" : "tracks"}</span>
+                <h3 class="text-sm font-semibold">${tr("Enrollment by Course Track", "Спрос по направлениям курсов", "Попит за напрямками курсів")}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full industry-tint border text-[var(--primary)] font-medium">${byTrack.length} ${tr("tracks", "курса", "курси")}</span>
               </div>
               <div class="space-y-3">${renderMiniBarList(byTrack, "")}</div>
             </div>
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">${ru ? "Форматы обучения" : "Learning Format Split"}</h3>
-                <span class="text-xs text-[var(--muted-foreground)]">${ru ? "Выручка по форматам" : "Revenue Share"}</span>
+                <h3 class="text-sm font-semibold">${tr("Learning Format Split", "Форматы обучения", "Формати навчання")}</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">${tr("Revenue Share", "Выручка по форматам", "Виручка за форматами")}</span>
               </div>
               <div class="space-y-3">${renderMiniBarList(byFormat, "")}</div>
             </div>
@@ -1397,14 +1513,14 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3.5">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-semibold">${ru ? "Объекты по типу работ" : "Project Type Breakdown"}</h3>
+              <h3 class="text-sm font-semibold">${tr("Project Type Breakdown", "Объекты по типу работ", "Об'єкти за типом робіт")}</h3>
               <span class="text-xs font-semibold text-[var(--primary)] tabular-nums">${totalArea} m²</span>
             </div>
             <div class="space-y-3">${renderMiniBarList(byProj, "")}</div>
           </div>
           <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-semibold">${ru ? "Активные стройплощадки и прорабы" : "Active Job Sites & Foremen"}</h3>
+              <h3 class="text-sm font-semibold">${tr("Active Job Sites & Foremen", "Активные стройплощадки и прорабы", "Активні будмайданчики та виконроби")}</h3>
               <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${formatMoney(costPerSqm)}/m²</span>
             </div>
             <div class="space-y-2">
@@ -1412,7 +1528,7 @@
                 <div onclick="openDealDrawer('${d.id}')" class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]/70 cursor-pointer hover:border-[var(--primary)]/50">
                   <div class="min-w-0">
                     <div class="text-xs font-semibold truncate">${esc(d.title)}</div>
-                    <div class="text-xs text-[var(--muted-foreground)]">${ru ? "Прораб" : "Foreman"}: ${esc(d.custom?.cf3 || "—")} · ${esc(d.custom?.cf2 || "0")} m²</div>
+                    <div class="text-xs text-[var(--muted-foreground)]">${tr("Foreman", "Прораб", "Виконроб")}: ${esc(d.custom?.cf3 || "—")} · ${esc(d.custom?.cf2 || "0")} m²</div>
                   </div>
                   <span class="text-xs font-semibold tabular-nums shrink-0">${formatMoney(d.value)}</span>
                 </div>
@@ -1525,12 +1641,12 @@
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-4">
               <div class="text-xs font-medium text-[var(--muted-foreground)]">${t("kpiActiveDeals")}</div>
               <div class="text-2xl font-bold mt-1 tabular-nums">${state.data.deals.length - wonDeals.length}</div>
-              <div class="text-xs text-[var(--muted-foreground)] mt-1">${state.data.stages.length} ${state.lang === "ru" ? "этапов" : "stages"}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">${state.data.stages.length} ${tr("stages", "этапов", "етапів")}</div>
             </div>
             <div class="crm-card bg-[var(--card)] border border-[var(--border)] p-4">
               <div class="text-xs font-medium text-[var(--muted-foreground)]">${t("kpiOpenTasks")}</div>
               <div class="text-2xl font-bold mt-1 tabular-nums">${openTasks.length}</div>
-              <div class="text-xs text-[var(--muted-foreground)] mt-1">${state.data.tasks.length} ${state.lang === "ru" ? "всего" : "total"}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-1">${state.data.tasks.length} ${tr("total", "всего", "усього")}</div>
             </div>
           </div>
 
@@ -1889,7 +2005,7 @@
       state.data.tasks.unshift({
         id: "t_" + Date.now(),
         title,
-        due: state.lang === "ru" ? "Сегодня" : "Today",
+        due: tr("Today", "Сегодня", "Сьогодні"),
         priority: document.getElementById("quick-task-priority").value,
         done: false,
         dealId: document.getElementById("quick-task-deal").value || null
@@ -1994,7 +2110,7 @@
               <div class="w-28">
                 <label class="block text-xs text-[var(--muted-foreground)] mb-1">${t("currencySymbol")}</label>
                 <select id="cfg-currency" class="w-full text-xs px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
-                  ${["$", "€", "£", "₽"].map(cur => `<option value="${cur}" ${state.data.currency === cur ? "selected" : ""}>${cur}</option>`).join("")}
+                  ${["$", "€", "£", "₴", "₽"].map(cur => `<option value="${cur}" ${state.data.currency === cur ? "selected" : ""}>${cur}</option>`).join("")}
                 </select>
               </div>
               <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90">${t("saveBranding")}</button>
@@ -2248,7 +2364,7 @@
       const text = input.value.trim();
       if (!deal || !text) return;
       deal.notes = deal.notes || [];
-      deal.notes.unshift({ text, time: state.lang === "ru" ? "Только что" : "Just now" });
+      deal.notes.unshift({ text, time: tr("Just now", "Только что", "Щойно") });
       logActivity(`Note on "${deal.title}": ${text}`);
       saveState();
       renderDealDrawer();

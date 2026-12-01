@@ -13,7 +13,7 @@ An interactive, single-file CRM demo designed for a **Fiverr portfolio**, showca
   - Online School / EdTech
   - Construction & Renovation
 - **Live CRM Customizer**:
-  - Rename workspace & switch currency (`$`, `€`, `£`, `₽`)
+  - Rename workspace & switch currency (`$`, `€`, `£`, `₴`, `₽`)
   - Add, rename, recolor, reorder, or remove pipeline stages
   - Create custom industry-specific fields (Text, Number, Dropdown) reflected immediately in deal forms and drawers
 - **Core CRM Modules**:
@@ -21,7 +21,7 @@ An interactive, single-file CRM demo designed for a **Fiverr portfolio**, showca
   - **Kanban Pipeline**: Drag-and-drop deals across stages, priority filtering, slide-over deal drawer with notes & custom fields
   - **Contacts Directory**: Search, status filtering, add/remove contacts, and real **CSV export**
   - **Tasks Manager**: Quick-add follow-ups linked to deals, priority badges, completion tracking
-- **Bilingual (`EN` / `RU`)**: Instant language toggle in the sidebar, plus `localStorage` persistence and one-click demo reset.
+- **Multilingual (`EN` / `RU` / `UA`)**: Instant language toggle in the sidebar, plus `localStorage` persistence and one-click demo reset.
 
 ## Usage
 Open `index.html` directly in any modern browser, or deploy the folder to **GitHub Pages**, **Netlify**, or **Vercel**.
